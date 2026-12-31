@@ -202,7 +202,7 @@ A cue is not considered production-ready merely because a model generated an aud
 
 ## 9. Storage, provenance and export
 
-- Use the existing `pawn-storage` and `TS-assets` infrastructure; do not introduce a new storage backend.
+- Use the existing `StorageMason-TS` and `ResourceMason-TS` infrastructure; do not introduce a new storage backend.
 - Check storage quota before generation or import and follow the storage engine's reservation rules.
 - Store approved music assets, optional stems, cue manifests and provenance metadata in the project asset system.
 - Preserve model/provider name, model version, prompt, seed when available, generation parameters, source URL, license and attribution.
