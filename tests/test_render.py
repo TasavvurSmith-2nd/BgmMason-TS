@@ -25,6 +25,12 @@ class RenderTests(unittest.TestCase):
         self.assertFalse(cue.allow_lyrics)
 
 
+    def test_rejects_non_positive_sample_rate(self):
+        cue = MusicCueRequest("rate", "scene-1", MusicMood.HORROR, 0, 100, 0.5)
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaisesRegex(ValueError, "sample_rate"):
+                render_cue(cue, Path(tmp) / "bad.wav", sample_rate=0)
+
     def test_package_places_cues_on_scene_timeline(self):
         cues = (
             MusicCueRequest("one", "scene-1", MusicMood.PEACEFUL, 0, 1000, 0.4),
