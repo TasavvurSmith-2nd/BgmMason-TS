@@ -3,8 +3,8 @@ import unittest
 import wave
 from pathlib import Path
 
-from bgmmason.contracts import MusicCueRequest, MusicMood
-from bgmmason.render import render_cue
+from bgmmason.contracts import MusicCueRequest, MusicMood, MusicPackage
+from bgmmason.render import render_cue, render_package
 
 
 class RenderTests(unittest.TestCase):
@@ -24,6 +24,17 @@ class RenderTests(unittest.TestCase):
         self.assertFalse(cue.allow_vocals)
         self.assertFalse(cue.allow_lyrics)
 
+
+    def test_package_places_cues_on_scene_timeline(self):
+        cues = (
+            MusicCueRequest("one", "scene-1", MusicMood.PEACEFUL, 0, 1000, 0.4),
+            MusicCueRequest("two", "scene-1", MusicMood.HORROR, 1500, 1000, 0.5),
+        )
+        package = MusicPackage("scene-1", cues)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = render_package(package, Path(tmp) / "scene.wav")
+            with wave.open(str(path), "rb") as wav:
+                self.assertEqual(wav.getnframes(), 60000)
 
 if __name__ == "__main__":
     unittest.main()
