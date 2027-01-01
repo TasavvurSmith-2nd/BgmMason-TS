@@ -43,6 +43,8 @@ class VibeCandidateTests(unittest.TestCase):
             root = Path(tmp)
             with self.assertRaisesRegex(ValueError, "timeout_seconds"):
                 VibeBGMAdapter(root / "vibe", root / "weights", root / "vae", timeout_seconds=0)
+            with self.assertRaisesRegex(ValueError, "positive integer"):
+                VibeBGMAdapter(root / "vibe", root / "weights", root / "vae", timeout_seconds=1.5)
 
 
 if __name__ == "__main__":
