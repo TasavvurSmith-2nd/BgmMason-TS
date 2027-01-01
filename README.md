@@ -349,3 +349,27 @@ Official references:
 
 **Updated decision:** VIBE is the first retained AI BGM candidate for controlled GPU evaluation. The oscillator-pad renderer remains the deterministic CI/timeline fallback. No AI-generated BGM is production-approved until real outputs pass listening, instrumental-only, duration, transition and provenance checks.
 
+
+
+---
+
+## Phase 1 authoritative implementation status — 2027-01-01
+
+This section supersedes any broader future-roadmap wording above for the current implementation phase.
+
+### Locked Phase 1 scope
+
+BgmMason-TS generates instrumental background music only. No lyrics, singing, vocals, or speech are permitted. It owns approved scene mood cues, timing, transitions/loops, cue provenance, QC, and its versioned handoff to AudioMason-TS. SFX and voice generation belong to their separate engines.
+
+### Current implementation
+
+- Deterministic procedural instrumental PCM WAV cue renderer with peaceful, curious, tense, horror, urgent, magical, triumphant, and sad mood presets.
+- Scene-timeline package rendering and versioned JSON manifest with cue IDs, mood, timing, loop hints, instrumental-only flags, and provenance.
+- Optional Apache-2.0 VIBE adapter supports text-to-music and video-conditioned music generation through the upstream inference scripts. It normalizes generated audio to 24 kHz mono PCM16 for AudioMason compatibility.
+- Unit tests validate the official command contract, input checks, timeline rendering, and manifest behavior.
+
+### Candidate and quality status
+
+VIBE is the retained AI BGM candidate for controlled GPU evaluation, not a production-approved composer. Its research checkpoint is approximately 953.5M parameters / 3.51 GB and requires an upstream code checkout, SongBloom music VAE, and compatible GPU runtime. Core CI does not download weights or run inference. The procedural oscillator-pad renderer is a deterministic pipeline/timing fallback, not finished cinematic music.
+
+No cue is production-approved until actual generated samples pass listening review for instrumental-only compliance, mood fit, musical quality, clean starts/ends, loops/transitions, artifacts, duration, and provenance/license checks. Passing unit tests verifies software contracts only.
