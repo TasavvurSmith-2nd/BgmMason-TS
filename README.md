@@ -259,3 +259,8 @@ The current oscillator-pad renderer is a deterministic pipeline test fallback, n
 ## Phase 1 implementation clarification
 
 The earlier status paragraph above predates the current branch implementation. The Phase 1 branch now contains music cue/package contracts and a deterministic instrumental PCM WAV prototype renderer. This oscillator-pad output is a pipeline/timing fallback, not production-quality cinematic music. No external music model or production composer backend is integrated.
+
+
+## Machine-readable Phase 1 handoff
+
+BGM now writes a versioned JSON handoff manifest containing cue IDs, mood, timing, loop hints, instrumental-only enforcement, and WAV format/sample-rate metadata.
