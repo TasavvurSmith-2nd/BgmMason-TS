@@ -7,7 +7,7 @@
 4. Pause and ask the user about material blockers, trade-offs, unclear requirements and licensing concerns.
 5. Report verifiable per-repository and overall progress with milestone notes; percentages are not time estimates.
 
-Candidate lists remain preserved as REFERENCE ONLY. The existing ARCHITECTURE.md is a prior draft and must be reconciled with this locked README before implementation relies on it.
+Candidate lists remain preserved as REFERENCE ONLY. ARCHITECTURE.md has been synchronized with this locked README.
 
 ## Purpose and ownership
 BgmMason-TS generates story-aware **instrumental background music only**. HyperAutomation-TS owns story, scene brief, approvals and authoritative timeline. AudioMason-TS owns final mixing and master export. SfxMason-TS owns sound effects. BgmMason must not generate lyrics, songs, singing, vocals, speech or SFX.
@@ -42,7 +42,7 @@ Preserve and study VIBE and all other candidates already listed in repository re
 Review instrumental-only compliance by listening; prompt text or model descriptions are not proof. Check mood fit, musical quality, duration, transitions, loop seams, clipping, silence, artifacts and manifest integrity. Preserve exact licenses, notices, attribution and generation provenance. A successful render is not production approval.
 
 ## Verified repository status
-This README records the approved direction. The current reset branch contains documentation only; do not claim composition modules, tests, CI passes or production-quality BGM exist unless present and verified.
+The phase-1-foundation branch now contains initial approved MusicBrief and instrumental-review contracts, unit tests and a lightweight CPU-only test workflow. These are contract foundations only: no BGM generation/acquisition engine or production-quality instrumental output is implemented or approved. Do not claim CI success until the workflow run passes.
 
 **Phase 1 music policy: instrumental BGM only.**
 
