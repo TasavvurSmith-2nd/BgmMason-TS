@@ -1,5 +1,16 @@
 # BgmMason-TS
 
+## Five governing rules
+
+1. **Original architecture from candidate research:** Study the methods, workflows and tools of every listed reference candidate, then design and implement our own independently written architecture and methods inspired by useful general ideas.
+2. **No candidate integration:** Candidates are research references only. Do not integrate, depend on, fork, vendor, copy or ship candidate code, models, weights, packages or runtime adapters. No candidate is an implementation dependency.
+3. **Phone and GitHub compatibility:** Keep code and architecture practical for the user's Android-phone workflow and GitHub-based development: lightweight, CPU-first where feasible, minimal setup, reproducible tests and GitHub Actions compatibility. Do not assume desktop GPU access.
+4. **Consult on complications:** If a blocker, material trade-off, unclear requirement, licensing/copyright concern or architecture decision arises, pause the affected decision and ask the user. Do not silently expand scope or make a risky assumption.
+5. **Verifiable progress reporting:** Report per-repository and overall progress percentages with milestone notes. Percentages must represent completed, verifiable work, identify blockers and pending decisions, and must not be presented as time estimates. Give realistic remaining-time ranges only when evidence supports them.
+
+These rules govern planning, code, tests, dependencies, documentation and future integrations. Candidate lists are preserved as **REFERENCE ONLY**; their presence does not authorize integration.
+
+
 **Phase 1 status — 2027-01-01**
 
 BgmMason-TS owns instrumental background music for approved scenes, including mood cues, scene timing, loop hints, provenance and a versioned handoff to AudioMason-TS. Phase 1 permits no lyrics, singing, vocals or speech.
@@ -11,21 +22,16 @@ BgmMason-TS owns instrumental background music for approved scenes, including mo
 - Versioned JSON handoff manifest with cue timing and provenance.
 - AudioMason-TS performs final mixing; SFX and voice generation remain separate.
 
-## Implemented
-- Typed music contracts and eight mood presets: peaceful, curious, tense, horror, urgent, magical, triumphant and sad.
-- Strict cue timing, intensity, scene identity and instrumental-only validation.
-- Deterministic procedural cue and scene-package WAV renderer.
-- Empty cue packages are rejected.
-- Versioned JSON manifest writer.
-- Optional VIBE text-to-music and video-conditioned music adapter, including WAV validation and normalization to 24 kHz mono PCM16.
-- Unit tests for contracts, renderer, manifests and candidate adapter behavior.
+## Current repository state after reset
+
+The implementation files have been cleared. Earlier Phase 1 implementation notes are superseded by this reset. No candidate adapter, model integration or production workflow is currently present. Work restarts from the approved scope and the five governing rules above.
 
 ## Generation paths
 
 ### Procedural renderer
 The oscillator-pad renderer is deterministic and useful for CI, timing and integration tests. It is **not finished cinematic music** and is not production-approved.
 
-### VIBE candidate
+### VIBE reference candidate — not an integration
 - Apache-2.0 VIBE checkpoint; the separately required SongBloom music VAE is also published under Apache-2.0. Retain all upstream notices and verify the exact files/dependencies used.
 - Supports text-conditioned and video-conditioned short-form instrumental BGM generation.
 - Approximately 953.5M parameters / 3.51 GB checkpoint; requires an upstream code checkout, VAE and compatible GPU runtime.
@@ -60,7 +66,7 @@ Run the repository test suite with:
 python -m pytest
 ~~~
 
-Core CI does not download model weights or run GPU inference. VIBE must be evaluated on compatible hardware. Every sample must be listened to for mood fit, musical quality, unwanted vocals/speech, duration, artifacts and clean transitions.
+Core CI does not download model weights or run GPU inference. VIBE is reference material only and must not be integrated or run as a project dependency. Every sample must be listened to for mood fit, musical quality, unwanted vocals/speech, duration, artifacts and clean transitions.
 
 ## Handoff contract
 The manifest identifies engine BgmMason-TS, schema version 1.0, scene ID, timeline ID, audio path, 24 kHz mono PCM16 WAV format, cue IDs, mood, timing, intensity, loop hints and instrumental-only flags. AudioMason-TS validates the referenced WAV and checks scene/timeline compatibility when combining BGM and SFX.
@@ -68,7 +74,7 @@ The manifest identifies engine BgmMason-TS, schema version 1.0, scene ID, timeli
 ## Explicit limitations
 - No AI-generated BGM is production-approved.
 - Procedural oscillator output is a test/timing fallback, not a cinematic score.
-- VIBE is a research candidate pending real GPU inference and listening validation.
+- VIBE remains reference-only; no GPU inference or integration is part of this project.
 - Full leitmotif systems, adaptive orchestration, stem separation, advanced music editing and automated perceptual QC are not claimed as completed Phase 1 features.
 
 ## Release and licensing gate
