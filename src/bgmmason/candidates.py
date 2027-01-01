@@ -1,6 +1,7 @@
 """Optional adapters for permissively licensed BGM research candidates."""
 from __future__ import annotations
 
+import math
 import subprocess
 import sys
 import wave
@@ -109,8 +110,17 @@ class VibeBGMAdapter:
             raise RuntimeError("VIBE output normalization requires torch and torchaudio") from exc
 
         waveform, sample_rate = torchaudio.load(str(output))
-        if waveform.numel() == 0 or sample_rate <= 0:
-            raise RuntimeError("VIBE returned an empty or invalid audio tensor")
+        if (
+            not isinstance(sample_rate, int)
+            or isinstance(sample_rate, bool)
+            or sample_rate <= 0
+            or waveform.ndim != 2
+            or waveform.shape[0] <= 0
+            or waveform.shape[1] <= 0
+            or waveform.numel() == 0
+            or not bool(torch.isfinite(waveform).all())
+        ):
+            raise RuntimeError("VIBE returned an empty, malformed, or non-finite audio tensor")
         waveform = waveform.mean(dim=0, keepdim=True)
         if sample_rate != 24000:
             waveform = torchaudio.functional.resample(waveform, sample_rate, 24000)
