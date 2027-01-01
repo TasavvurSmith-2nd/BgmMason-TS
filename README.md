@@ -245,3 +245,12 @@ The initial code establishes validated instrumental-cue contracts only. It does 
 ## Executable prototype status
 
 The Phase 1 branch now includes a deterministic instrumental WAV prototype with mood presets and a scene-timeline package renderer. It contains no vocals or lyrics. The current oscillator-pad timbre is a **pipeline prototype, not finished cinematic music**; a higher-quality music backend/composition layer must pass listening tests before production use.
+
+
+## Instrumental BGM backend evaluation shortlist (not yet integrated)
+
+1. **Magenta RealTime 2** — open-weights live music model steered by text, audio and MIDI. The code is Apache-2.0 and weights CC-BY-4.0. Its documented C++ low-latency engine targets Apple Silicon MacBooks, so compatibility with the intended execution environment must be demonstrated before selection. https://github.com/magenta/magenta-realtime
+2. **MusicGen** — generates music from text/audio prompts, but the published facebook/musicgen-large checkpoint is CC-BY-NC-4.0; do not use it for monetized/commercial outputs without a suitable license. https://huggingface.co/facebook/musicgen-large
+3. **HeartMuLa** — Apache-2.0 open music model family, but its main model is oriented toward full songs and lyrics/vocals. It is not the default Phase 1 choice for instrumental-only underscore; only reconsider if instrumental-only behavior is reliably demonstrated. https://github.com/HeartMuLa/heartlib
+
+The current oscillator-pad renderer is a deterministic pipeline test fallback, not production music. Backend selection requires instrumental-only validation, no vocal leakage, mood suitability, clean loop/transition behavior, and licensing review.
