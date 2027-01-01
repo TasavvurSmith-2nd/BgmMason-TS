@@ -18,7 +18,7 @@ BgmMason generates **instrumental background music only** from Director-approved
 
 - HyperAutomation-TS / Director owns story decisions, scene/music brief approval, and authoritative timeline.
 - BgmMason owns instrumental music generation/acquisition, arrangement, transitions, cue QC, and music export.
-- AudioMason owns final mixing, dialogue-aware ducking, and master export.
+- SpeechMason owns final mixing, dialogue-aware ducking, and master export.
 - SfxMason owns SFX/Foley/ambience.
 
 BgmMason must not generate dialogue, narration, lyrics, singing, vocals, or sound effects.
@@ -69,7 +69,7 @@ Music QC + Human Listening Review
 Cue / Stem Export + Provenance Manifest
         |
         v
-AudioMason handoff
+SpeechMason handoff
 ```
 
 ## Original module boundaries
@@ -115,11 +115,11 @@ Do not store audio assets or model weights in StorageMason-TS. Use temporary, si
 
 Prefer CPU-first and bounded-memory processing. If a proposed generation route cannot run on the available Android/GitHub environment, quantify the resource limitation and bring the tradeoff to the user before changing the architecture.
 
-## Audio handoff and AudioMason boundary
+## Audio handoff and SpeechMason boundary
 
 - Export instrumental-only cues and role stems where the chosen route supports them.
 - Preserve cue IDs, scene references, timeline placement, duration, transition/loop metadata, and provenance.
-- AudioMason performs final dialogue-aware ducking, final mix, master QC, and master export.
+- SpeechMason performs final dialogue-aware ducking, final mix, master QC, and master export.
 - BgmMason must not independently modify dialogue or SFX stems.
 
 ## Build order
@@ -130,7 +130,7 @@ Prefer CPU-first and bounded-memory processing. If a proposed generation route c
 4. Design and evaluate original instrumental-generation routes; raise material resource/quality tradeoffs before selecting one.
 5. Implement approved generation/acquisition and instrumental-only validation.
 6. Add arrangement, transitions, loops, stem export, and bounded-memory processing.
-7. Add rights/provenance checks, music QC, manifests, and AudioMason handoff.
+7. Add rights/provenance checks, music QC, manifests, and SpeechMason handoff.
 8. Conduct human listening review for musicality, mood fit, transitions, and absence of vocals/SFX.
 
 ## Acceptance gates
