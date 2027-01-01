@@ -31,20 +31,26 @@ class VibeCandidateTests(unittest.TestCase):
         self.assertIn("--video_path", argv)
         self.assertIn(str((root / "scene.mp4").resolve()), argv)
 
-    def test_rejects_empty_prompt(self):
+    def test_rejects_empty_or_non_text_prompt(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             adapter = VibeBGMAdapter(root / "vibe", root / "weights", root / "vae")
-            with self.assertRaisesRegex(ValueError, "prompt"):
-                adapter.build_command("   ", root / "out.wav")
+            for prompt in ("   ", None, 42):
+                with self.subTest(prompt=prompt), self.assertRaisesRegex(ValueError, "prompt"):
+                    adapter.build_command(prompt, root / "out.wav")
 
-    def test_rejects_non_positive_timeout(self):
+    def test_rejects_non_positive_or_boolean_timeout(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            with self.assertRaisesRegex(ValueError, "timeout_seconds"):
-                VibeBGMAdapter(root / "vibe", root / "weights", root / "vae", timeout_seconds=0)
-            with self.assertRaisesRegex(ValueError, "positive integer"):
-                VibeBGMAdapter(root / "vibe", root / "weights", root / "vae", timeout_seconds=1.5)
+            for timeout in (0, -1, 1.5, True):
+                with self.subTest(timeout=timeout), self.assertRaisesRegex(ValueError, "timeout_seconds"):
+                    VibeBGMAdapter(root / "vibe", root / "weights", root / "vae", timeout_seconds=timeout)
+
+    def test_rejects_missing_python_executable(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with self.assertRaisesRegex(ValueError, "python executable"):
+                VibeBGMAdapter(root / "vibe", root / "weights", root / "vae", python=" ")
 
 
 if __name__ == "__main__":
