@@ -42,6 +42,10 @@ class MusicCueRequest:
             raise ValueError("cue timing must use integer milliseconds with non-negative start and positive duration")
         if isinstance(self.intensity, bool) or not isinstance(self.intensity, (int, float)) or not math.isfinite(self.intensity) or not 0.0 <= self.intensity <= 1.0:
             raise ValueError("intensity must be a finite number between 0 and 1")
+        if type(self.instrumental_only) is not bool or type(self.allow_vocals) is not bool or type(self.allow_lyrics) is not bool or type(self.loop) is not bool:
+            raise ValueError("instrumental_only, allow_vocals, allow_lyrics and loop must be boolean")
+        if not isinstance(self.notes, str):
+            raise ValueError("notes must be a string")
         if not self.instrumental_only or self.allow_vocals or self.allow_lyrics:
             raise ValueError("Phase 1 BGM must be instrumental with no vocals or lyrics")
 
@@ -57,6 +61,8 @@ class MusicPackage:
             raise ValueError("scene_id is required")
         if not isinstance(self.timeline_id, str) or not self.timeline_id.strip():
             raise ValueError("timeline_id is required")
+        if not isinstance(self.cues, tuple) or any(not isinstance(cue, MusicCueRequest) for cue in self.cues):
+            raise ValueError("cues must be a tuple of MusicCueRequest values")
         if any(cue.scene_id != self.scene_id for cue in self.cues):
             raise ValueError("all cues must belong to the package scene")
         ids = [cue.cue_id for cue in self.cues]
