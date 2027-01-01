@@ -298,3 +298,54 @@ Official references:
 - Loop limitations and practical workflow notes: https://stability.ai/explainers/adaptive-procedural-game-soundtrack-ai-what-it-is-and-where-the-model-fits
 
 **Current decision:** Stable Audio 3.0 Small Music is the first Phase 1 BGM model to benchmark on CPU. It is a candidate, not a selected production dependency. The oscillator-pad renderer remains a timeline/test fallback until generated samples pass listening, instrumental-only, duration and licensing checks.
+
+
+
+## Candidate filter and VIBE instrumental model (2027-01-01)
+
+The earlier Stable Audio / Magenta / MusicGen shortlist is superseded for this implementation pass:
+
+- **Stable Audio 3.0 Small Music:** skipped because it uses the Stability AI Community License rather than a straightforward permissive model license.
+- **ACE-Step 1.5:** skipped for now. Its model card labels the checkpoint MIT, but the separate weights repository has had an unresolved question about whether the MIT grant explicitly covers the weights. Do not add it until that ambiguity is resolved.
+- **Magenta RealTime 2:** skipped from the active pool because its weights use CC-BY-4.0 attribution terms and its documented inference path targets Apple Silicon/MLX rather than our current CPU/Android-oriented workflow.
+- **MusicGen:** skipped because published checkpoints use CC-BY-NC-4.0.
+- **HeartMuLa:** skipped for Phase 1 because its primary output is full songs with vocals/lyrics; instrumental-only behavior is not established as the default.
+- These models are not runtime dependencies and their weights should not be downloaded for this project.
+
+### VIBE — Video Instruction-aligned Background Music Generation
+
+VIBE is the new instrumental BGM candidate retained for evaluation:
+
+- Model checkpoint: `aryanvibhosale/vibe`; Apache-2.0.
+- Approximately 953.5M parameters / 3.51 GB checkpoint.
+- Generates short-form instrumental background music; the model card explicitly says the output is instrumental and is trained for background-music clips rather than full songs or vocals.
+- Supports text-to-music and video-to-music. The video-conditioned entrypoint samples eight frames from the first ten seconds of the input clip.
+- Output is 48 kHz stereo; the new adapter normalizes it to the AudioMason contract of 24 kHz mono 16-bit PCM WAV.
+- Requires the upstream VIBE code checkout and external SongBloom music VAE. The model card lists the VAE as Apache-2.0 and the VIBE checkpoint as Apache-2.0; the embedded CLIP component is MIT. The CMI reward model mentioned in training is not redistributed or distilled into the released checkpoint.
+- The model card labels this a research release and does not recommend production use without further testing. It is a candidate only; do not treat it as production-approved.
+- Approx. 3.5 GB model weights and BF16 inference mean this is not an Android/CPU CI candidate. Use a compatible GPU host for the first real generation test.
+
+The new `VibeBGMAdapter` and `scripts/vibe_bgm_candidate.py` support both official inference paths:
+- Text-to-music: `scripts/infer_ttm.py`
+- Video-to-music: `scripts/infer_v2m.py`
+
+Example text-to-music invocation:
+
+```bash
+PYTHONPATH=src python scripts/vibe_bgm_candidate.py \
+  --repo-dir ./vibe \
+  --checkpoint-dir ./vibe_ckpt \
+  --vae-dir ./music_vae_cache \
+  --prompt "A restrained instrumental suspense cue, low strings, soft pulse, no vocals" \
+  --output ./samples/vibe-suspense.wav
+```
+
+The adapter validates the generated WAV, downmixes stereo to mono, resamples to 24 kHz and writes PCM16 for AudioMason mixing. This normalization does not prove that the cue is musically suitable or free of unwanted artifacts; every output still needs listening review and instrumental-only confirmation.
+
+Official references:
+- Model card, architecture, output and Apache-2.0 license: https://huggingface.co/aryanvibhosale/vibe
+- Upstream inference code: https://github.com/aryanvibhosale/vibe
+- External SongBloom VAE license and location: https://huggingface.co/rsxdalv/SongBloom
+
+**Updated decision:** VIBE is the first retained AI BGM candidate for controlled GPU evaluation. The oscillator-pad renderer remains the deterministic CI/timeline fallback. No AI-generated BGM is production-approved until real outputs pass listening, instrumental-only, duration, transition and provenance checks.
+
