@@ -38,9 +38,16 @@ class MusicContractTests(unittest.TestCase):
             with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
                 self.make_cue(**kwargs)
 
-    def test_package_requires_nonempty_timeline_identity(self):
+    def test_rejects_nonboolean_flags_and_invalid_notes(self):
+        for kwargs in ({"loop": 1}, {"loop": "yes"}, {"instrumental_only": 1}, {"notes": None}):
+            with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
+                self.make_cue(**kwargs)
+
+    def test_package_requires_nonempty_timeline_identity_and_typed_cues(self):
         with self.assertRaisesRegex(ValueError, "timeline_id"):
             MusicPackage("scene-01", timeline_id="  ")
+        with self.assertRaisesRegex(ValueError, "MusicCueRequest"):
+            MusicPackage("scene-01", cues=("not-a-cue",))
 
 
 if __name__ == "__main__":
