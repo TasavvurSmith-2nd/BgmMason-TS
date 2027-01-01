@@ -51,12 +51,13 @@ class BgmArtifact:
             raise ValueError("cue_id, engine_id and artifact path are required")
         if self.duration_ms <= 0 or self.sample_rate_hz <= 0:
             raise ValueError("audio duration and sample rate must be positive")
-        if self.review.status == "approved" and any(
-            value is not False for value in (
-                self.review.contains_vocals, self.review.contains_lyrics,
-                self.review.contains_speech, self.review.contains_sfx,
-            )
-        ):
+        if self.review.status != "approved":
+            raise ValueError("BGM artifact cannot be accepted before listening review approval")
+        checks = (
+            self.review.contains_vocals, self.review.contains_lyrics,
+            self.review.contains_speech, self.review.contains_sfx,
+        )
+        if any(value is not False for value in checks):
             raise ValueError("approved instrumental artifact must pass all content checks")
 
 
