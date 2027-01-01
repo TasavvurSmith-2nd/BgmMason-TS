@@ -1,6 +1,7 @@
 """Optional adapters for permissively licensed BGM research candidates."""
 from __future__ import annotations
 
+import math
 import subprocess
 import sys
 import wave
@@ -35,8 +36,8 @@ class VibeBGMAdapter:
         python: str = sys.executable,
         timeout_seconds: int = 3600,
     ) -> None:
-        if timeout_seconds <= 0:
-            raise ValueError("timeout_seconds must be positive")
+        if not isinstance(timeout_seconds, int) or timeout_seconds <= 0:
+            raise ValueError("timeout_seconds must be a positive integer")
         self.repo_dir = Path(repo_dir).expanduser().resolve()
         self.checkpoint_dir = Path(checkpoint_dir).expanduser().resolve()
         self.vae_dir = Path(vae_dir).expanduser().resolve()
