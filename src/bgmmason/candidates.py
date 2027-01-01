@@ -86,6 +86,10 @@ class VibeBGMAdapter:
 
         output = Path(output_path).expanduser().resolve()
         output.parent.mkdir(parents=True, exist_ok=True)
+        if output.exists():
+            if not output.is_file():
+                raise ValueError(f"Audio output path is not a regular file: {output}")
+            output.unlink()
         argv = self.build_command(prompt, output, video_path=video_path)
         subprocess.run(
             argv,
