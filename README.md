@@ -1,5 +1,16 @@
 # BgmMason-TS
 
+## Five governing rules
+
+1. **Original architecture from candidate research:** Study the methods, workflows and tools of every listed reference candidate, then design and implement our own independently written architecture and methods inspired by useful general ideas.
+2. **No candidate integration:** Candidates are research references only. Do not integrate, depend on, fork, vendor, copy or ship candidate code, models, weights, packages or runtime adapters. No candidate is an implementation dependency.
+3. **Phone and GitHub compatibility:** Keep code and architecture practical for the user's Android-phone workflow and GitHub-based development: lightweight, CPU-first where feasible, minimal setup, reproducible tests and GitHub Actions compatibility. Do not assume desktop GPU access.
+4. **Consult on complications:** If a blocker, material trade-off, unclear requirement, licensing/copyright concern or architecture decision arises, pause the affected decision and ask the user. Do not silently expand scope or make a risky assumption.
+5. **Verifiable progress reporting:** Report per-repository and overall progress percentages with milestone notes. Percentages must represent completed, verifiable work, identify blockers and pending decisions, and must not be presented as time estimates. Give realistic remaining-time ranges only when evidence supports them.
+
+These rules govern planning, code, tests, dependencies, documentation and future integrations. Candidate lists are preserved as **REFERENCE ONLY**; their presence does not authorize integration.
+
+
 **BgmMason-TS is a modular AI music composition and cinematic background-score engine, designed by TasavvurSmith with ChatGPT as AI development partner.**
 
 ## 1. Purpose
@@ -87,7 +98,7 @@ These are logical responsibilities; they do not require one repository or proces
 | 5 | `leitmotif-engine` | Reuse and transform motifs while preserving recognizable identity. |
 | 6 | `composition-planner` | Plan sections, phrase structure, build-up, climax, release and ending. |
 | 7 | `ai-music-router` | Select a suitable generation backend based on task, constraints and validated capability. |
-| 8 | `music-generation-adapters` | Expose provider-independent generation, continuation and editing interfaces. |
+| 8 | `original-music-engine` | Implement independent composition and rendering methods informed by reference research, without candidate dependencies. |
 | 9 | `instrumentation-engine` | Plan instruments, layers, orchestration and musical texture. |
 | 10 | `adaptive-score-engine` | Evolve score intensity and arrangement with approved dramatic progression. |
 | 11 | `music-editor` | Handle extension, shortening, variation, regeneration and arrangement edits. |
@@ -127,7 +138,7 @@ These are logical responsibilities; they do not require one repository or proces
 
 ### 5.4 Candidate evaluation checklist
 
-Before adopting any candidate, verify:
+For reference research only, inspect and record:
 - Repository existence, maintenance activity and compatibility with our runtime.
 - Exact code license and obligations, including copyleft implications.
 - Model-weight/checkpoint license, commercial-use restrictions and output terms.
@@ -149,7 +160,7 @@ Proposed flow:
 2. Scene Mood Interpreter and Music Director create a structured score plan.
 3. Theme Manager and Leitmotif Engine retrieve or define project musical identities.
 4. Composition Planner defines cue structure and transitions.
-5. AI Music Router selects a validated generation adapter.
+5. Original music engine renders the approved score plan using project-owned methods.
 6. Music Editor and Adaptive Score Engine refine the result to fit the scene.
 7. Music Analysis and Music QC inspect the cue and its timing.
 8. Music Export packages approved cues, optional stems and metadata.
@@ -212,7 +223,7 @@ A cue is not considered production-ready merely because a model generated an aud
 ## 10. Development phases
 
 1. **Foundation:** Director contract, music brief schema, project metadata and provenance.
-2. **Generation:** benchmark candidates and implement the first provider-independent adapters.
+2. **Generation:** study candidate methods as references and implement original generation methods.
 3. **Composition intelligence:** theme registry, character themes, leitmotifs and composition planning.
 4. **Adaptive scoring:** scene progression, intensity changes and emotional continuity.
 5. **Editing:** duration adaptation, continuation, loops and transitions.
@@ -225,4 +236,4 @@ A cue is not considered production-ready merely because a model generated an aud
 
 **Status: Architecture and research plan. No production implementation or repository dependency is claimed by this document.**
 
-Implementation should begin only after the applicable roadmap priority and scope are confirmed. Candidate selection must be based on reproducible tests, license review and integration fit—not repository popularity alone.
+Implementation should begin only after the applicable roadmap priority and scope are confirmed. Candidate research informs original design only; no candidate selection or integration is permitted.
