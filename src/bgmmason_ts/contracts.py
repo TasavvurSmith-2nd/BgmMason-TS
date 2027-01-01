@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import re
 from typing import Optional, Tuple
 
 
@@ -23,18 +24,28 @@ class MusicBrief:
     theme_id: Optional[str] = None
 
     def __post_init__(self) -> None:
-        if not self.cue_id.strip() or not self.scene_id.strip():
-            raise ValueError("cue_id and scene_id are required")
-        if not self.approved:
+        for name in ("cue_id", "scene_id", "mood", "style"):
+            value = getattr(self, name)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{name} is required")
+        if self.approved is not True:
             raise ValueError("only Director-approved music briefs may enter generation")
-        if self.start_ms < 0 or self.duration_ms <= 0:
-            raise ValueError("music timing must be non-negative with positive duration")
-        if not self.mood.strip() or not self.style.strip():
-            raise ValueError("mood and style are required")
-        if not 0.0 <= self.intensity <= 1.0:
+        if not isinstance(self.start_ms, int) or self.start_ms < 0:
+            raise ValueError("start_ms must be a non-negative integer")
+        if not isinstance(self.duration_ms, int) or self.duration_ms <= 0:
+            raise ValueError("duration_ms must be a positive integer")
+        if not isinstance(self.intensity, (int, float)) or not 0.0 <= self.intensity <= 1.0:
             raise ValueError("intensity must be between 0.0 and 1.0")
-        if any(not item.strip() for item in self.instrumentation):
-            raise ValueError("instrumentation entries cannot be empty")
+        if not isinstance(self.instrumentation, tuple) or any(
+            not isinstance(item, str) or not item.strip() for item in self.instrumentation
+        ):
+            raise ValueError("instrumentation must be a tuple of non-empty strings")
+        if not isinstance(self.loop_intent, bool):
+            raise ValueError("loop_intent must be a boolean")
+        for name in ("transition_in", "transition_out", "theme_id"):
+            value = getattr(self, name)
+            if value is not None and (not isinstance(value, str) or not value.strip()):
+                raise ValueError(f"{name} must be omitted or contain non-empty text")
 
 
 @dataclass(frozen=True)
@@ -49,8 +60,16 @@ class InstrumentalReview:
     def __post_init__(self) -> None:
         if self.status not in ("pending", "approved", "rejected"):
             raise ValueError("status must be pending, approved, or rejected")
+        if not isinstance(self.reviewer_note, str):
+            raise ValueError("reviewer_note must be text")
         if self.status == "approved":
             checks = (self.contains_vocals, self.contains_lyrics,
                       self.contains_speech, self.contains_sfx)
             if any(value is not False for value in checks):
                 raise ValueError("approval requires explicit negative vocal, lyric, speech and SFX checks")
+            if not self.reviewer_note.strip():
+                raise ValueError("approval requires a listening-review note")
+        for value in (self.contains_vocals, self.contains_lyrics,
+                      self.contains_speech, self.contains_sfx):
+            if value is not None and not isinstance(value, bool):
+                raise ValueError("instrumental content checks must be booleans or None")
