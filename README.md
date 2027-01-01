@@ -264,3 +264,14 @@ The earlier status paragraph above predates the current branch implementation. T
 ## Machine-readable Phase 1 handoff
 
 BGM now writes a versioned JSON handoff manifest containing cue IDs, mood, timing, loop hints, instrumental-only enforcement, and WAV format/sample-rate metadata.
+
+
+## BGM backend feasibility update (2027-01-01)
+
+No production BGM model is approved yet.
+
+- **Magenta RealTime 2 (MRT2):** the code is Apache-2.0 and model weights CC-BY-4.0, so its license is materially more suitable than non-commercial checkpoints. However, the documented inference stack is JAX/MLX plus a C++ MLX engine for Apple Silicon; the prebuilt apps target Apple Silicon MacBooks. The small model is 230M parameters, while base is 2.4B. This is not currently a demonstrated fit for the project's CPU-only GitHub Actions path or Android-only workflow. Keep it as a possible later test on compatible hardware, not an integrated dependency. Sources: https://github.com/magenta/magenta-realtime and https://github.com/magenta/magenta-realtime/blob/main/MODEL-MRT2.md
+- **HeartMuLa-oss-3B:** Apache-2.0 code and weights, but its primary model purpose is full-song generation from lyrics/tags with vocals and its local inference path targets NVIDIA CUDA. That does not match Phase 1's instrumental-only BGM requirement or current CPU-only execution assumption. Do not select it unless an instrumental-only mode and practical hardware path are demonstrated. Source: https://github.com/HeartMuLa/heartlib
+- **MusicGen large:** do not use for monetized outputs under the published CC-BY-NC-4.0 checkpoint license.
+
+Therefore, the current BGM implementation remains a deterministic timeline/test renderer. Next acceptable route is either a genuinely compatible permissively licensed instrumental model proven on target hardware, or an appropriately licensed instrumental library with complete attribution/provenance. No model will be added just to fill the provider slot.
