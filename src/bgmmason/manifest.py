@@ -15,6 +15,11 @@ def write_manifest(
     sample_rate: int = 24000,
 ) -> Path:
     """Write cue timing, instrumental policy and fallback provenance."""
+    if isinstance(sample_rate, bool) or not isinstance(sample_rate, int) or sample_rate != 24000:
+        raise ValueError("Phase 1 handoff audio must use 24000 Hz")
+    audio_value = str(audio_path)
+    if not audio_value.strip():
+        raise ValueError("audio_path is required")
     cues = [
         {
             "cue_id": cue.cue_id,
@@ -44,9 +49,9 @@ def write_manifest(
         "scene_id": package.scene_id,
         "timeline_id": package.timeline_id,
         "audio": {
-            "path": str(audio_path),
+            "path": audio_value,
             "format": "wav_pcm_s16le_mono",
-            "sample_rate": sample_rate,
+            "sample_rate": 24000,
         },
         "cues": cues,
     }
