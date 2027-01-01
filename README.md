@@ -42,7 +42,7 @@ Preserve and study VIBE and all other candidates already listed in repository re
 Review instrumental-only compliance by listening; prompt text or model descriptions are not proof. Check mood fit, musical quality, duration, transitions, loop seams, clipping, silence, artifacts and manifest integrity. Preserve exact licenses, notices, attribution and generation provenance. A successful render is not production approval.
 
 ## Verified repository status
-The phase-1-foundation branch now contains initial approved MusicBrief and instrumental-review contracts, unit tests and a lightweight CPU-only test workflow. These are contract foundations only: no BGM generation/acquisition engine or production-quality instrumental output is implemented or approved. Do not claim CI success until the workflow run passes.
+The phase-1-foundation branch contains initial approved MusicBrief and instrumental-review contracts, unit tests and a lightweight CPU-only workflow. The initial unit tests passed in GitHub Actions. These are contract foundations only: no BGM generation/acquisition engine or production-quality instrumental output is implemented or approved.
 
 **Phase 1 music policy: instrumental BGM only.**
 
