@@ -1,7 +1,6 @@
 """Optional adapters for permissively licensed BGM research candidates."""
 from __future__ import annotations
 
-import math
 import subprocess
 import sys
 import wave
