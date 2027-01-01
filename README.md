@@ -254,3 +254,8 @@ The Phase 1 branch now includes a deterministic instrumental WAV prototype with 
 3. **HeartMuLa** — Apache-2.0 open music model family, but its main model is oriented toward full songs and lyrics/vocals. It is not the default Phase 1 choice for instrumental-only underscore; only reconsider if instrumental-only behavior is reliably demonstrated. https://github.com/HeartMuLa/heartlib
 
 The current oscillator-pad renderer is a deterministic pipeline test fallback, not production music. Backend selection requires instrumental-only validation, no vocal leakage, mood suitability, clean loop/transition behavior, and licensing review.
+
+
+## Phase 1 implementation clarification
+
+The earlier status paragraph above predates the current branch implementation. The Phase 1 branch now contains music cue/package contracts and a deterministic instrumental PCM WAV prototype renderer. This oscillator-pad output is a pipeline/timing fallback, not production-quality cinematic music. No external music model or production composer backend is integrated.
