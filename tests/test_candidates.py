@@ -38,6 +38,12 @@ class VibeCandidateTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "prompt"):
                 adapter.build_command("   ", root / "out.wav")
 
+    def test_rejects_non_positive_timeout(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with self.assertRaisesRegex(ValueError, "timeout_seconds"):
+                VibeBGMAdapter(root / "vibe", root / "weights", root / "vae", timeout_seconds=0)
+
 
 if __name__ == "__main__":
     unittest.main()
