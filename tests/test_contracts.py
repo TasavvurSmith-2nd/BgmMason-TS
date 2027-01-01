@@ -31,10 +31,16 @@ class MusicContractTests(unittest.TestCase):
             MusicPackage("scene-01", (self.make_cue(scene_id="scene-02"),))
 
     def test_rejects_invalid_timing_and_intensity(self):
-        with self.assertRaises(ValueError):
-            self.make_cue(duration_ms=0)
-        with self.assertRaises(ValueError):
-            self.make_cue(intensity=-0.1)
+        for kwargs in ({"duration_ms": 0}, {"intensity": -0.1},
+                       {"start_ms": 1.5}, {"duration_ms": True},
+                       {"intensity": float("nan")}, {"intensity": float("inf")},
+                       {"intensity": True}):
+            with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
+                self.make_cue(**kwargs)
+
+    def test_package_requires_nonempty_timeline_identity(self):
+        with self.assertRaisesRegex(ValueError, "timeline_id"):
+            MusicPackage("scene-01", timeline_id="  ")
 
 
 if __name__ == "__main__":
