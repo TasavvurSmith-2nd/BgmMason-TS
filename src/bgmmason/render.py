@@ -56,6 +56,8 @@ def render_cue(cue: MusicCueRequest, output_path: str | Path, *, sample_rate: in
 def render_package(package: MusicPackage, output_path: str | Path, *, sample_rate: int = HANDOFF_SAMPLE_RATE) -> Path:
     """Render instrumental cues onto one shared scene timeline."""
     _validate_sample_rate(sample_rate)
+    if not package.cues:
+        raise ValueError("BGM package must contain at least one instrumental cue to render")
     rendered: list[tuple[int, list[int]]] = []
     end = 0
     with tempfile.TemporaryDirectory() as tmp:
