@@ -23,6 +23,8 @@ def write_manifest(
         raise ValueError("audio_path must be a non-empty string or Path")
     if not isinstance(output_path, (str, Path)) or not str(output_path).strip():
         raise ValueError("output_path must be a non-empty string or Path")
+    if not package.cues:
+        raise ValueError("BGM manifest requires at least one instrumental cue")
     audio_value = str(audio_path)
     cues = [
         {
