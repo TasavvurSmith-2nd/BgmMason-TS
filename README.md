@@ -240,3 +240,8 @@ This section supersedes the broader research roadmap below for the first product
 - Provider/model selection remains open; research candidates are not integrated dependencies.
 
 The initial code establishes validated instrumental-cue contracts only. It does not yet generate music.
+
+
+## Executable prototype status
+
+The Phase 1 branch now includes a deterministic instrumental WAV prototype with mood presets and a scene-timeline package renderer. It contains no vocals or lyrics. The current oscillator-pad timbre is a **pipeline prototype, not finished cinematic music**; a higher-quality music backend/composition layer must pass listening tests before production use.
