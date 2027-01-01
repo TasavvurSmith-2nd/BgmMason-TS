@@ -22,6 +22,8 @@ ROOTS = {
 
 
 def render_cue(cue: MusicCueRequest, output_path: str | Path, *, sample_rate: int = 24000) -> Path:
+    if sample_rate <= 0:
+        raise ValueError("sample_rate must be positive")
     if not cue.instrumental_only or cue.allow_vocals or cue.allow_lyrics:
         raise ValueError("Only instrumental cues are supported")
     count = max(1, int(sample_rate * cue.duration_ms / 1000))
