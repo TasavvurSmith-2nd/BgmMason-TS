@@ -10,6 +10,8 @@
 
 These rules govern planning, code, tests, dependencies, documentation and future integrations. Candidate lists are preserved as **REFERENCE ONLY**; their presence does not authorize integration.
 
+**Architecture document:** [ARCHITECTURE.md](./ARCHITECTURE.md) is the current original, CPU-first design. It supersedes any older wording below that might imply candidate adapters, model routers, candidate benchmarking for adoption, or direct provider integration. Candidate tables remain preserved as research references only.
+
 
 **BgmMason-TS is a modular AI music composition and cinematic background-score engine, designed by TasavvurSmith with ChatGPT as AI development partner.**
 
@@ -33,7 +35,7 @@ The engine must remain provider-independent. Research repositories are candidate
 |---:|---|---|
 | 1 | Scene understanding | Interpret scene mood, emotion, tension, energy, genre and dramatic importance. |
 | 2 | Music direction | Produce a scene-specific brief covering style, instrumentation, tempo, intensity and intended emotional effect. |
-| 3 | AI music generation | Generate instrumental music from structured prompts and musical instructions. |
+| 3 | Original symbolic composition and synthesis | Generate instrumental music from structured prompts and musical instructions. |
 | 4 | Cinematic composition | Support emotional, suspense, horror, action, fantasy, documentary, educational and promotional scoring. |
 | 5 | Character themes | Create distinguishable musical identities for important characters. |
 | 6 | Leitmotifs | Reintroduce and transform recurring character, location or story themes. |
@@ -97,7 +99,7 @@ These are logical responsibilities; they do not require one repository or proces
 | 4 | `theme-manager` | Track character, location and story themes across scenes. |
 | 5 | `leitmotif-engine` | Reuse and transform motifs while preserving recognizable identity. |
 | 6 | `composition-planner` | Plan sections, phrase structure, build-up, climax, release and ending. |
-| 7 | `ai-music-router` | Select a suitable generation backend based on task, constraints and validated capability. |
+| 7 | `composition-planner` | Select a suitable generation backend based on task, constraints and validated capability. |
 | 8 | `original-music-engine` | Implement independent composition and rendering methods informed by reference research, without candidate dependencies. |
 | 9 | `instrumentation-engine` | Plan instruments, layers, orchestration and musical texture. |
 | 10 | `adaptive-score-engine` | Evolve score intensity and arrangement with approved dramatic progression. |
@@ -109,7 +111,7 @@ These are logical responsibilities; they do not require one repository or proces
 
 ## 5. Candidate repositories and research map
 
-**Research only:** the projects below are candidates to inspect and benchmark. No candidate is an approved runtime dependency. Repository code licenses do not automatically grant rights to model weights, training data, generated outputs or third-party assets. Verify each applicable license and terms before adoption or commercial use.
+**Research only:** the projects below are candidates to inspect and benchmark. No candidate is an approved runtime dependency. Repository code licenses do not automatically grant rights to model weights, training data, generated outputs or third-party assets. Verify each applicable license and terms for research only or commercial use.
 
 ### 5.1 AI music generation
 
@@ -152,7 +154,7 @@ Initial benchmark focus: ACE-Step and MusicGen for core instrumental generation;
 
 ## 6. Provider-independent architecture
 
-The engine should expose stable internal contracts rather than allow provider-specific fields to leak into the Director or downstream engines.
+The engine should expose stable internal contracts rather than allow engine-specific fields to leak into the Director or downstream engines.
 
 Proposed flow:
 
