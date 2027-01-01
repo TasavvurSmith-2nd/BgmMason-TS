@@ -24,12 +24,13 @@ class RenderTests(unittest.TestCase):
         self.assertFalse(cue.allow_vocals)
         self.assertFalse(cue.allow_lyrics)
 
-
-    def test_rejects_non_positive_sample_rate(self):
+    def test_rejects_sample_rate_outside_shared_handoff_contract(self):
         cue = MusicCueRequest("rate", "scene-1", MusicMood.HORROR, 0, 100, 0.5)
         with tempfile.TemporaryDirectory() as tmp:
-            with self.assertRaisesRegex(ValueError, "sample_rate"):
-                render_cue(cue, Path(tmp) / "bad.wav", sample_rate=0)
+            for rate in (0, 16000, 48000, True, 24000.0):
+                with self.subTest(rate=rate), self.assertRaisesRegex(ValueError, "24000"):
+                    render_cue(cue, Path(tmp) / "bad.wav", sample_rate=rate)
+                    render_package(MusicPackage("scene-1", (cue,)), Path(tmp) / "bad-package.wav", sample_rate=rate)
 
     def test_package_places_cues_on_scene_timeline(self):
         cues = (
@@ -41,6 +42,7 @@ class RenderTests(unittest.TestCase):
             path = render_package(package, Path(tmp) / "scene.wav")
             with wave.open(str(path), "rb") as wav:
                 self.assertEqual(wav.getnframes(), 60000)
+
 
 if __name__ == "__main__":
     unittest.main()
