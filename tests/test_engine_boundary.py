@@ -6,10 +6,9 @@ from src.bgmmason_ts.engine import BgmRequest, BgmCapabilities, BgmArtifact
 
 
 class BgmBoundaryTests(unittest.TestCase):
-    def test_request_rejects_unapproved_brief(self):
-        brief = MusicBrief("c1", "s1", 0, 10000, "suspense", "ambient", False)
+    def test_unapproved_brief_is_rejected_before_request_creation(self):
         with self.assertRaises(ValueError):
-            BgmRequest(brief)
+            MusicBrief("c1", "s1", 0, 10000, "suspense", "ambient", False)
 
     def test_request_accepts_approved_brief(self):
         brief = MusicBrief("c1", "s1", 0, 10000, "suspense", "ambient", True)
@@ -25,10 +24,10 @@ class BgmBoundaryTests(unittest.TestCase):
         artifact = BgmArtifact(Path("cue.wav"), "c1", "demo", 10000, 48000, review)
         self.assertEqual(artifact.review.status, "approved")
 
-    def test_approved_artifact_rejects_unclean_review(self):
-        review = InstrumentalReview("pending")
+    def test_artifact_rejects_pending_review(self):
         with self.assertRaises(ValueError):
-            BgmArtifact(Path("cue.wav"), "c1", "demo", 10000, 48000, review)
+            BgmArtifact(Path("cue.wav"), "c1", "demo", 10000, 48000,
+                        InstrumentalReview("pending"))
 
 
 if __name__ == "__main__":
