@@ -10,6 +10,8 @@
 
 These rules govern planning, code, tests, dependencies, documentation and future integrations. Candidate lists are preserved as **REFERENCE ONLY**; their presence does not authorize integration.
 
+**Architecture document:** [ARCHITECTURE.md](./ARCHITECTURE.md) is the current original, CPU-first design. It supersedes any older wording below that might imply candidate adapters, model routers, candidate benchmarking for adoption, or direct provider integration. Candidate tables remain preserved as research references only.
+
 
 **Phase 1 status — 2027-01-01**
 
@@ -72,7 +74,7 @@ Core CI does not download model weights or run GPU inference. VIBE is reference 
 The manifest identifies engine BgmMason-TS, schema version 1.0, scene ID, timeline ID, audio path, 24 kHz mono PCM16 WAV format, cue IDs, mood, timing, intensity, loop hints and instrumental-only flags. AudioMason-TS validates the referenced WAV and checks scene/timeline compatibility when combining BGM and SFX.
 
 ## Explicit limitations
-- No AI-generated BGM is production-approved.
+- No project-generated BGM is production-approved.
 - Procedural oscillator output is a test/timing fallback, not a cinematic score.
 - VIBE remains reference-only; no GPU inference or integration is part of this project.
 - Full leitmotif systems, adaptive orchestration, stem separation, advanced music editing and automated perceptual QC are not claimed as completed Phase 1 features.
