@@ -35,7 +35,9 @@ class VibeBGMAdapter:
         python: str = sys.executable,
         timeout_seconds: int = 3600,
     ) -> None:
-        if not isinstance(timeout_seconds, int) or timeout_seconds <= 0:
+        if not isinstance(python, str) or not python.strip():
+            raise ValueError("python executable is required")
+        if type(timeout_seconds) is not int or timeout_seconds <= 0:
             raise ValueError("timeout_seconds must be a positive integer")
         self.repo_dir = Path(repo_dir).expanduser().resolve()
         self.checkpoint_dir = Path(checkpoint_dir).expanduser().resolve()
@@ -50,7 +52,7 @@ class VibeBGMAdapter:
         *,
         video_path: str | Path | None = None,
     ) -> list[str]:
-        if not prompt.strip():
+        if not isinstance(prompt, str) or not prompt.strip():
             raise ValueError("prompt must not be empty")
         output = Path(output_path).expanduser().resolve()
         script = "scripts/infer_v2m.py" if video_path is not None else "scripts/infer_ttm.py"
