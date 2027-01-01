@@ -8,6 +8,8 @@ import tempfile
 
 from .contracts import MusicCueRequest, MusicMood, MusicPackage
 
+HANDOFF_SAMPLE_RATE = 24000
+
 # Simple triads used only as a deterministic prototype palette.
 ROOTS = {
     MusicMood.PEACEFUL: (220.00, 261.63, 329.63),
@@ -21,17 +23,20 @@ ROOTS = {
 }
 
 
-def render_cue(cue: MusicCueRequest, output_path: str | Path, *, sample_rate: int = 24000) -> Path:
-    if sample_rate <= 0:
-        raise ValueError("sample_rate must be positive")
+def _validate_sample_rate(sample_rate: int) -> None:
+    if type(sample_rate) is not int or sample_rate != HANDOFF_SAMPLE_RATE:
+        raise ValueError("Phase 1 BGM output must use 24000 Hz")
+
+
+def render_cue(cue: MusicCueRequest, output_path: str | Path, *, sample_rate: int = HANDOFF_SAMPLE_RATE) -> Path:
+    _validate_sample_rate(sample_rate)
     if not cue.instrumental_only or cue.allow_vocals or cue.allow_lyrics:
         raise ValueError("Only instrumental cues are supported")
-    count = max(1, int(sample_rate * cue.duration_ms / 1000))
+    count = max(1, sample_rate * cue.duration_ms // 1000)
     frequencies = ROOTS[cue.mood]
     samples: list[int] = []
     for i in range(count):
         t = i / sample_rate
-        progress = i / count
         # Slow, overlapping pad tones; deliberately simple prototype timbre.
         tone = sum(math.sin(2 * math.pi * f * t) for f in frequencies) / len(frequencies)
         shimmer = 0.12 * math.sin(2 * math.pi * frequencies[1] * 2.01 * t)
@@ -48,17 +53,18 @@ def render_cue(cue: MusicCueRequest, output_path: str | Path, *, sample_rate: in
     return path
 
 
-def render_package(package: MusicPackage, output_path: str | Path, *, sample_rate: int = 24000) -> Path:
+def render_package(package: MusicPackage, output_path: str | Path, *, sample_rate: int = HANDOFF_SAMPLE_RATE) -> Path:
     """Render instrumental cues onto one shared scene timeline."""
+    _validate_sample_rate(sample_rate)
     rendered: list[tuple[int, list[int]]] = []
     end = 0
     with tempfile.TemporaryDirectory() as tmp:
         for index, cue in enumerate(package.cues):
-            path = render_cue(cue, Path(tmp) / (str(index) + '.wav'), sample_rate=sample_rate)
-            with wave.open(str(path), 'rb') as wav:
+            path = render_cue(cue, Path(tmp) / (str(index) + ".wav"), sample_rate=sample_rate)
+            with wave.open(str(path), "rb") as wav:
                 data = wav.readframes(wav.getnframes())
-                samples = [int.from_bytes(data[i:i+2], 'little', signed=True) for i in range(0, len(data), 2)]
-            start = int(cue.start_ms * sample_rate / 1000)
+                samples = [int.from_bytes(data[i:i+2], "little", signed=True) for i in range(0, len(data), 2)]
+            start = cue.start_ms * sample_rate // 1000
             rendered.append((start, samples))
             end = max(end, start + len(samples))
     mix = [0.0] * end
@@ -70,9 +76,9 @@ def render_package(package: MusicPackage, output_path: str | Path, *, sample_rat
     pcm = [max(-32768, min(32767, int(x * scale))) for x in mix]
     path = Path(output_path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    with wave.open(str(path), 'wb') as wav:
+    with wave.open(str(path), "wb") as wav:
         wav.setnchannels(1)
         wav.setsampwidth(2)
         wav.setframerate(sample_rate)
-        wav.writeframes(b''.join(x.to_bytes(2, 'little', signed=True) for x in pcm))
+        wav.writeframes(b"".join(x.to_bytes(2, "little", signed=True) for x in pcm))
     return path
