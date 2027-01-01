@@ -226,3 +226,17 @@ A cue is not considered production-ready merely because a model generated an aud
 **Status: Architecture and research plan. No production implementation or repository dependency is claimed by this document.**
 
 Implementation should begin only after the applicable roadmap priority and scope are confirmed. Candidate selection must be based on reproducible tests, license review and integration fit—not repository popularity alone.
+
+
+## Phase 1 locked scope (2027-01-01)
+
+This section supersedes the broader research roadmap below for the first production phase.
+
+- BGM is **instrumental only**: no lyrics, singing or vocal samples.
+- Create mood-appropriate background music for approved scenes, with scene timing and clean starts/ends.
+- Support mood changes, suspense, urgency, peaceful passages and intentional no-music intervals.
+- Deliver music assets/stems plus cue timing, provenance and QC metadata to AudioMason-TS.
+- Full leitmotif libraries, complex adaptive orchestration, stem separation and advanced composition tools are deferred until a reliable basic instrumental cue path is proven.
+- Provider/model selection remains open; research candidates are not integrated dependencies.
+
+The initial code establishes validated instrumental-cue contracts only. It does not yet generate music.
