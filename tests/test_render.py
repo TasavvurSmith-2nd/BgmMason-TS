@@ -32,6 +32,11 @@ class RenderTests(unittest.TestCase):
                     render_cue(cue, Path(tmp) / "bad.wav", sample_rate=rate)
                     render_package(MusicPackage("scene-1", (cue,)), Path(tmp) / "bad-package.wav", sample_rate=rate)
 
+    def test_empty_package_is_rejected_instead_of_writing_zero_frame_wav(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaisesRegex(ValueError, "at least one instrumental cue"):
+                render_package(MusicPackage("scene-1", ()), Path(tmp) / "empty.wav")
+
     def test_package_places_cues_on_scene_timeline(self):
         cues = (
             MusicCueRequest("one", "scene-1", MusicMood.PEACEFUL, 0, 1000, 0.4),
