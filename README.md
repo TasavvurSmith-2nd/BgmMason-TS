@@ -275,3 +275,26 @@ No production BGM model is approved yet.
 - **MusicGen large:** do not use for monetized outputs under the published CC-BY-NC-4.0 checkpoint license.
 
 Therefore, the current BGM implementation remains a deterministic timeline/test renderer. Next acceptable route is either a genuinely compatible permissively licensed instrumental model proven on target hardware, or an appropriately licensed instrumental library with complete attribution/provenance. No model will be added just to fill the provider slot.
+
+
+## CPU-compatible instrumental BGM candidate update (2027-01-01)
+
+### Stable Audio 3.0 Small Music — first candidate for controlled benchmark, not yet integrated
+
+This is a materially better hardware fit than the earlier MRT2/HeartMuLa shortlist:
+
+- Stability AI's official comparison identifies **Stable Audio 3.0 Small Music** as a 433M-parameter open-weight model for music generation up to two minutes, with CPU and consumer-hardware deployment.
+- The Stable Audio 3.0 family is described by Stability AI as trained on licensed and Creative Commons material.
+- The open-weight Small model is governed by the **Stability AI Community License**, not an unrestricted OSI open-source license. The free Community License covers qualifying creators/organizations below USD $1M annual revenue; above that threshold an Enterprise license is required. Check the current agreement, registration requirements and any other conditions before commercial production.
+- The model's output must still pass our instrumental-only gate: no singing, lyrics, vocal samples or speech. Prompting for instrumental output is not itself proof; inspect and listen to every generated cue.
+- Its documented maximum output duration is up to two minutes. Longer scene beds would need validated continuation, phrase-aware editing or looping; clean loop points are not guaranteed by generation.
+- No adapter or production inference is claimed yet.
+
+Official references:
+- Model comparison, model size and CPU deployment: https://stability.ai/guides/stable-audio-3-model-comparison-guide
+- Model family and licensed-data statement: https://stability.ai/news-updates/meet-stable-audio-3-the-model-family-built-for-artistic-experimentation-with-open-weight-models
+- License and revenue threshold: https://stability.ai/license
+- Self-hosted licensing and CPU notes: https://stability.ai/explainers/self-hosted-vs-api-generative-audio-choosing-a-deployment-model
+- Loop limitations and practical workflow notes: https://stability.ai/explainers/adaptive-procedural-game-soundtrack-ai-what-it-is-and-where-the-model-fits
+
+**Current decision:** Stable Audio 3.0 Small Music is the first Phase 1 BGM model to benchmark on CPU. It is a candidate, not a selected production dependency. The oscillator-pad renderer remains a timeline/test fallback until generated samples pass listening, instrumental-only, duration and licensing checks.
