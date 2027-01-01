@@ -10,7 +10,7 @@
 Candidate lists remain preserved as REFERENCE ONLY. ARCHITECTURE.md has been synchronized with this locked README.
 
 ## Purpose and ownership
-BgmMason-TS generates story-aware **instrumental background music only**. HyperAutomation-TS owns story, scene brief, approvals and authoritative timeline. AudioMason-TS owns final mixing and master export. SfxMason-TS owns sound effects. BgmMason must not generate lyrics, songs, singing, vocals, speech or SFX.
+BgmMason-TS generates story-aware **instrumental background music only**. HyperAutomation-TS owns story, scene brief, approvals and authoritative timeline. SpeechMason-TS owns final mixing and master export. SfxMason-TS owns sound effects. BgmMason must not generate lyrics, songs, singing, vocals, speech or SFX.
 
 ## Locked Phase 1 scope
 - Instrumental BGM only; no lyrics, singing, vocals or spoken material.
@@ -18,7 +18,7 @@ BgmMason-TS generates story-aware **instrumental background music only**. HyperA
 - Support mood, style, intensity, duration, instrumentation, transitions and optional loop intent.
 - Preserve recurring themes/motifs where requested and approved.
 - Generate music through an original architecture informed by candidate research, not by integrating candidates.
-- Return music assets/stems and a versioned manifest to AudioMason-TS for final mixing.
+- Return music assets/stems and a versioned manifest to SpeechMason-TS for final mixing.
 - Each repository owns its own asset acquisition mechanism. Do not store audio assets or model weights in StorageMason-TS; use temporary caching/cleanup and rights/provenance checks.
 
 ## Generation architecture
@@ -34,7 +34,7 @@ Preserve and study VIBE and all other candidates already listed in repository re
 ## Output and handoff
 - Export instrumental BGM cues, optional stems where supported, and a versioned manifest.
 - Include scene/timeline/cue IDs, mood, timing, duration, loop/transition metadata, format, provenance and QC status.
-- AudioMason performs final mixing, dialogue-aware ducking and master export.
+- SpeechMason performs final mixing, dialogue-aware ducking and master export.
 - Use bounded memory and temporary caching; clean temporary assets according to retention policy.
 - Do not place audio assets or model weights in StorageMason-TS.
 
