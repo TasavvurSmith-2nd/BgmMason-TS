@@ -35,6 +35,8 @@ class VibeBGMAdapter:
         python: str = sys.executable,
         timeout_seconds: int = 3600,
     ) -> None:
+        if timeout_seconds <= 0:
+            raise ValueError("timeout_seconds must be positive")
         self.repo_dir = Path(repo_dir).expanduser().resolve()
         self.checkpoint_dir = Path(checkpoint_dir).expanduser().resolve()
         self.vae_dir = Path(vae_dir).expanduser().resolve()
