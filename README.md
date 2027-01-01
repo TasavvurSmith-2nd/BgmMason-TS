@@ -1,241 +1,47 @@
 # BgmMason-TS
 
 ## Five governing rules
+1. Study candidates as research inspiration; design and implement original methods.
+2. Candidates are reference-only: never integrate, depend on, fork, vendor, copy or ship candidate code, models, weights, packages or adapters.
+3. Keep development practical on Android/GitHub, lightweight and CPU-first where feasible, reproducible and GitHub Actions-friendly.
+4. Pause and ask the user about material blockers, trade-offs, unclear requirements and licensing concerns.
+5. Report verifiable per-repository and overall progress with milestone notes; percentages are not time estimates.
 
-1. **Original architecture from candidate research:** Study the methods, workflows and tools of every listed reference candidate, then design and implement our own independently written architecture and methods inspired by useful general ideas.
-2. **No candidate integration:** Candidates are research references only. Do not integrate, depend on, fork, vendor, copy or ship candidate code, models, weights, packages or runtime adapters. No candidate is an implementation dependency.
-3. **Phone and GitHub compatibility:** Keep code and architecture practical for the user's Android-phone workflow and GitHub-based development: lightweight, CPU-first where feasible, minimal setup, reproducible tests and GitHub Actions compatibility. Do not assume desktop GPU access.
-4. **Consult on complications:** If a blocker, material trade-off, unclear requirement, licensing/copyright concern or architecture decision arises, pause the affected decision and ask the user. Do not silently expand scope or make a risky assumption.
-5. **Verifiable progress reporting:** Report per-repository and overall progress percentages with milestone notes. Percentages must represent completed, verifiable work, identify blockers and pending decisions, and must not be presented as time estimates. Give realistic remaining-time ranges only when evidence supports them.
+Candidate lists remain preserved as REFERENCE ONLY. The existing ARCHITECTURE.md is a prior draft and must be reconciled with this locked README before implementation relies on it.
 
-These rules govern planning, code, tests, dependencies, documentation and future integrations. Candidate lists are preserved as **REFERENCE ONLY**; their presence does not authorize integration.
+## Purpose and ownership
+BgmMason-TS generates story-aware **instrumental background music only**. HyperAutomation-TS owns story, scene brief, approvals and authoritative timeline. AudioMason-TS owns final mixing and master export. SfxMason-TS owns sound effects. BgmMason must not generate lyrics, songs, singing, vocals, speech or SFX.
 
-**Architecture document:** [ARCHITECTURE.md](./ARCHITECTURE.md) is the current original, CPU-first design. It supersedes any older wording below that might imply candidate adapters, model routers, candidate benchmarking for adoption, or direct provider integration. Candidate tables remain preserved as research references only.
+## Locked Phase 1 scope
+- Instrumental BGM only; no lyrics, singing, vocals or spoken material.
+- Accept approved scene/music briefs and timeline values.
+- Support mood, style, intensity, duration, instrumentation, transitions and optional loop intent.
+- Preserve recurring themes/motifs where requested and approved.
+- Generate music through an original architecture informed by candidate research, not by integrating candidates.
+- Return music assets/stems and a versioned manifest to AudioMason-TS for final mixing.
+- Each repository owns its own asset acquisition mechanism. Do not store audio assets or model weights in StorageMason-TS; use temporary caching/cleanup and rights/provenance checks.
 
+## Generation architecture
+Approved MusicBrief → validation/timeline resolution → mood/style interpretation → theme and motif planning → composition/arrangement planning → original instrumental generation/rendering → duration/transition editing → instrumental and technical QC → export and manifest handoff.
 
-**BgmMason-TS is a modular AI music composition and cinematic background-score engine, designed by TasavvurSmith with ChatGPT as AI development partner.**
+Core responsibilities: music brief validation, mood/style registry, theme/motif planning, composition and phrase structure, tempo/intensity curves, instrumentation, original music generation, arrangement/transitions, duration/loop handling, QC and export.
 
-## 1. Purpose
+A simple oscillator-pad renderer is not finished cinematic BGM. It may support deterministic contract tests, but production readiness requires actual instrumental music output and listening review. Reject or flag any output containing unintended vocals, lyrics or speech.
 
-BgmMason-TS creates story-aware instrumental background music (BGM) for films, short videos, documentaries, educational content, promos and other creative formats. It is not merely a text-to-music wrapper: it plans musical identity, generates and edits compositions, adapts scores to scene progression, validates output and hands approved music assets to AudioMason-TS.
+## Candidate research pool — reference only
+Preserve and study VIBE and all other candidates already listed in repository research notes. Candidate methods may inspire independently written ideas; no candidate repository, model, package, API adapter, code or weights may be integrated, forked, vendored or copied. Do not assume a candidate is suitable for CPU/Android or GitHub Actions.
 
-The engine must remain provider-independent. Research repositories are candidates, not mandatory dependencies or approved production integrations.
+## Output and handoff
+- Export instrumental BGM cues, optional stems where supported, and a versioned manifest.
+- Include scene/timeline/cue IDs, mood, timing, duration, loop/transition metadata, format, provenance and QC status.
+- AudioMason performs final mixing, dialogue-aware ducking and master export.
+- Use bounded memory and temporary caching; clean temporary assets according to retention policy.
+- Do not place audio assets or model weights in StorageMason-TS.
 
-### Scope boundaries
+## Quality and release gates
+Review instrumental-only compliance by listening; prompt text or model descriptions are not proof. Check mood fit, musical quality, duration, transitions, loop seams, clipping, silence, artifacts and manifest integrity. Preserve exact licenses, notices, attribution and generation provenance. A successful render is not production approval.
 
-- **BgmMason-TS:** instrumental composition, themes, leitmotifs, scoring, music editing, music stems and music QC.
-- **SfxMason-TS:** Foley, sound effects, environmental sound and cinematic effects.
-- **AudioMason-TS:** voice production, dialogue/vocalization handling, final audio assembly, mixing and master export.
-- **HyperAutomation-TS Director:** immutable story authority, scene plan, audio mode, music brief, approvals, timeline authority and cross-engine orchestration.
-- Songs, lyrics, singing voices and dialogue are outside the initial BgmMason scope.
+## Verified repository status
+This README records the approved direction. The current reset branch contains documentation only; do not claim composition modules, tests, CI passes or production-quality BGM exist unless present and verified.
 
-## 2. Core requirements
-
-| # | Requirement | Expected capability |
-|---:|---|---|
-| 1 | Scene understanding | Interpret scene mood, emotion, tension, energy, genre and dramatic importance. |
-| 2 | Music direction | Produce a scene-specific brief covering style, instrumentation, tempo, intensity and intended emotional effect. |
-| 3 | Original symbolic composition and synthesis | Generate instrumental music from structured prompts and musical instructions. |
-| 4 | Cinematic composition | Support emotional, suspense, horror, action, fantasy, documentary, educational and promotional scoring. |
-| 5 | Character themes | Create distinguishable musical identities for important characters. |
-| 6 | Leitmotifs | Reintroduce and transform recurring character, location or story themes. |
-| 7 | Adaptive scoring | Evolve music with dramatic progression instead of using one static cue throughout a scene. |
-| 8 | Instrumentation | Select and combine orchestral, acoustic, electronic and culturally appropriate instruments. |
-| 9 | Music transitions | Create coherent transitions between scenes, moods, keys, tempos and arrangements. |
-| 10 | Loop generation | Produce seamless or musically natural loops for scenes requiring continuous ambience. |
-| 11 | Duration control | Fit, extend, shorten or restructure cues to match approved scene durations. |
-| 12 | Music editing | Support continuation, variation, regeneration, remixing and arrangement changes. |
-| 13 | Music analysis | Detect tempo/BPM, beats, key/tonality, onsets, sections and useful structural features. |
-| 14 | Stem support | Generate or prepare separate musical layers where the selected model supports them; optionally evaluate source separation. |
-| 15 | Audio QC | Check clipping, loudness, silence, artifacts, abrupt endings, loop seams and continuity. |
-| 16 | Licensing and provenance | Preserve model, version, prompt, seed, source, license and attribution metadata. |
-| 17 | Audio integration | Deliver approved music assets, stems and timing metadata to AudioMason-TS. |
-
-## 3. Music design capabilities
-
-### 3.1 Character and story musical identity
-
-- Character themes should be recognizable and reusable across scenes.
-- A leitmotif may change instrumentation, tempo, harmony, register, rhythm or intensity while retaining its identity.
-- Location, faction, object or central-story themes may be introduced when approved by the Director.
-- Theme continuity must be tracked across a project; unrelated scenes should not accidentally receive conflicting identities.
-
-### 3.2 Adaptive emotional scoring
-
-The score should follow the dramatic arc: introduction, development, tension/build-up, reveal, climax, release and resolution. These are planning patterns, not mandatory templates.
-
-The engine should support:
-- Gradual intensity changes and controlled crescendos.
-- Emotional pivots and contrasting musical sections.
-- Deliberate silence or no-BGM intervals.
-- Scene-to-scene continuity and intentional contrast.
-- Visual-beat accents when timing evidence is available from the Director/video pipeline.
-
-### 3.3 Instrumentation and cultural context
-
-Instrumentation should follow the story setting, period, culture, art direction and emotional intent. Avoid defaulting every project to generic orchestral music. The engine should support orchestral, acoustic, electronic, hybrid and traditional instrument palettes, subject to model capability and rights review.
-
-### 3.4 Duration and loop intelligence
-
-- Match the Director-approved timeline.
-- Prefer musical endings and phrase-aware edits over arbitrary truncation.
-- Detect and validate loop seams.
-- Support extension/continuation where available.
-- Report when a requested duration cannot be achieved without compromising quality.
-
-### 3.5 Dialogue-aware handoff
-
-BgmMason may provide intended density, frequency occupancy, intensity and ducking suggestions as metadata. AudioMason remains responsible for dialogue-aware gain changes, ducking, final EQ, mixing and mastering.
-
-## 4. Proposed logical components
-
-These are logical responsibilities; they do not require one repository or process per component.
-
-| # | Component | Responsibility |
-|---:|---|---|
-| 1 | `scene-mood-interpreter` | Interpret approved scene emotion, tension, energy and atmosphere. |
-| 2 | `music-director` | Convert the scene brief into a structured musical direction. |
-| 3 | `music-style-registry` | Maintain genre, instrumentation, cultural palette and project-specific style rules. |
-| 4 | `theme-manager` | Track character, location and story themes across scenes. |
-| 5 | `leitmotif-engine` | Reuse and transform motifs while preserving recognizable identity. |
-| 6 | `composition-planner` | Plan sections, phrase structure, build-up, climax, release and ending. |
-| 7 | `composition-planner` | Select a suitable generation backend based on task, constraints and validated capability. |
-| 8 | `original-music-engine` | Implement independent composition and rendering methods informed by reference research, without candidate dependencies. |
-| 9 | `instrumentation-engine` | Plan instruments, layers, orchestration and musical texture. |
-| 10 | `adaptive-score-engine` | Evolve score intensity and arrangement with approved dramatic progression. |
-| 11 | `music-editor` | Handle extension, shortening, variation, regeneration and arrangement edits. |
-| 12 | `loop-transition-engine` | Create and validate loops, phrase-aware cuts and scene transitions. |
-| 13 | `music-analysis` | Analyze tempo, beats, key/tonality, onsets and musical sections. |
-| 14 | `music-qc` | Validate technical quality, continuity, loudness and artifacts. |
-| 15 | `music-export` | Package final cues, optional stems, manifests and AudioMason handoff metadata. |
-
-## 5. Candidate repositories and research map
-
-**Research only:** the projects below are candidates to inspect and benchmark. No candidate is an approved runtime dependency. Repository code licenses do not automatically grant rights to model weights, training data, generated outputs or third-party assets. Verify each applicable license and terms for research only or commercial use.
-
-### 5.1 AI music generation
-
-| Candidate | Repository | Research value | Initial priority |
-|---|---|---|---|
-| ACE-Step | https://github.com/ace-step/ACE-Step | Music generation and editing/continuation workflows; benchmark instrumental quality and controllability. | Highest |
-| AudioCraft / MusicGen | https://github.com/facebookresearch/audiocraft | Text- and melody-conditioned music generation; useful reference for conditioning and generation adapters. | High |
-| Stable Audio Tools | https://github.com/Stability-AI/stable-audio-tools | Conditional audio-generation infrastructure and alternate generation backend. | High |
-| DiffRhythm | https://github.com/ASLP-lab/DiffRhythm | Full-length music generation research; evaluate instrumental suitability and model requirements. | Medium |
-| YuE | https://github.com/multimodal-art-projection/YuE | Long-form music generation research; primarily song-oriented, so not a core instrumental BGM dependency. | Exploratory |
-
-### 5.2 Music analysis and intelligence
-
-| Candidate | Repository | Research value |
-|---|---|---|
-| Essentia | https://github.com/MTG/essentia | Music information retrieval, rhythm, tonal and spectral descriptors. |
-| Librosa | https://github.com/librosa/librosa | Audio analysis, beat/onset tracking, tempo and signal features. |
-
-### 5.3 Audio processing and stem workflows
-
-| Candidate | Repository | Research value |
-|---|---|---|
-| Spotify Pedalboard | https://github.com/spotify/pedalboard | Audio effects and processing such as EQ, compression, limiting, reverb and filters. |
-| Demucs | https://github.com/facebookresearch/demucs | Music source separation; evaluate optional stem extraction and its limitations. |
-| Open-Unmix | https://github.com/sigsep/open-unmix-pytorch | Alternative music source-separation implementation for comparison. |
-
-### 5.4 Candidate evaluation checklist
-
-For reference research only, inspect and record:
-- Repository existence, maintenance activity and compatibility with our runtime.
-- Exact code license and obligations, including copyleft implications.
-- Model-weight/checkpoint license, commercial-use restrictions and output terms.
-- Training-data disclosures and any relevant third-party rights.
-- Hardware, memory, inference time and practical generation limits.
-- Instrumental quality, prompt adherence, duration control and repeatability.
-- Editing/continuation quality, stem support and artifact rate.
-- Whether the required feature can be isolated behind a stable adapter.
-
-Initial benchmark focus: ACE-Step and MusicGen for core instrumental generation; Stable Audio Tools as an alternate backend; Essentia and Librosa for complementary analysis; Pedalboard for processing. This is a testing order, not a dependency decision.
-
-## 6. Provider-independent architecture
-
-The engine should expose stable internal contracts rather than allow engine-specific fields to leak into the Director or downstream engines.
-
-Proposed flow:
-
-1. HyperAutomation Director supplies an approved scene/music brief and timeline.
-2. Scene Mood Interpreter and Music Director create a structured score plan.
-3. Theme Manager and Leitmotif Engine retrieve or define project musical identities.
-4. Composition Planner defines cue structure and transitions.
-5. Original music engine renders the approved score plan using project-owned methods.
-6. Music Editor and Adaptive Score Engine refine the result to fit the scene.
-7. Music Analysis and Music QC inspect the cue and its timing.
-8. Music Export packages approved cues, optional stems and metadata.
-9. AudioMason receives the handoff for final mix and master.
-
-### Suggested music brief fields
-
-- `project_id`, `story_id`, `scene_id`, `cue_id`
-- `director_approval_id`
-- `scene_start`, `scene_end`, `duration_ms`
-- `mood`, `emotion`, `tension`, `energy`
-- `style`, `instrumentation`, `cultural_context`
-- `theme_ids`, `leitmotif_ids`
-- `tempo_target`, `key_preference` (optional)
-- `structure`, `transition_in`, `transition_out`
-- `visual_sync_markers` (optional, when supplied)
-- `music_required`, `constraints`, `approval_status`
-
-These are proposed contract fields, not a finalized API schema. HyperAutomation Director remains the authority for approval and timeline values.
-
-## 7. Ownership and handoff boundaries
-
-| System | Owns |
-|---|---|
-| HyperAutomation-TS | Story/scene authority, audio mode, music brief, approvals, timeline and orchestration. |
-| VideoMason-TS | Visual/action timing evidence where available; does not own music composition. |
-| BgmMason-TS | Instrumental BGM, themes, leitmotifs, score adaptation, music QC and music stems. |
-| SfxMason-TS | Foley, environmental sound and sound effects; does not own BGM. |
-| AudioMason-TS | Voice production and final audio assembly, mixing and master export. |
-
-### Audio-mode policy
-
-- **Story Audio:** BGM is produced or sourced only when requested and approved by the Director.
-- **Visual Only:** zero narration, dialogue, vocalizations and SFX. BGM is permitted only when explicitly enabled by the Director; otherwise output must contain no music.
-- BgmMason must not independently invent story events, change immutable dialogue or override Director approvals.
-
-## 8. Quality and acceptance criteria
-
-A cue is not considered production-ready merely because a model generated an audio file.
-
-- It matches the approved scene brief and emotional intent.
-- It fits the scene timeline with a musically acceptable beginning and ending.
-- It does not introduce unintended vocals, lyrics or speech.
-- Repeated themes remain recognizable where continuity is intended.
-- Loops and transitions do not contain obvious clicks, gaps or abrupt musical breaks.
-- Technical checks report clipping, silence, loudness and artifact findings.
-- Stems and manifests are synchronized and correctly labeled when provided.
-- Provenance and license metadata are retained.
-- Failed QC returns the cue for correction/regeneration; it is not silently accepted.
-
-## 9. Storage, provenance and export
-
-- Use the existing `StorageMason-TS` and `ResourceMason-TS` infrastructure; do not introduce a new storage backend.
-- Check storage quota before generation or import and follow the storage engine's reservation rules.
-- Store approved music assets, optional stems, cue manifests and provenance metadata in the project asset system.
-- Preserve model/provider name, model version, prompt, seed when available, generation parameters, source URL, license and attribution.
-- Never treat an unverified third-party music file as cleared for production.
-- Deliver AudioMason a machine-readable cue manifest with asset references, duration, timeline placement, stem labels and relevant mix guidance.
-
-## 10. Development phases
-
-1. **Foundation:** Director contract, music brief schema, project metadata and provenance.
-2. **Generation:** study candidate methods as references and implement original generation methods.
-3. **Composition intelligence:** theme registry, character themes, leitmotifs and composition planning.
-4. **Adaptive scoring:** scene progression, intensity changes and emotional continuity.
-5. **Editing:** duration adaptation, continuation, loops and transitions.
-6. **Analysis:** tempo, beat, tonal and structural analysis.
-7. **Processing:** optional stems, effects and preparation for downstream mixing.
-8. **QC and rights:** acceptance tests, license review and provenance validation.
-9. **Integration:** AudioMason handoff and an end-to-end scored-scene proof.
-
-## 11. Current status
-
-**Status: Architecture and research plan. No production implementation or repository dependency is claimed by this document.**
-
-Implementation should begin only after the applicable roadmap priority and scope are confirmed. Candidate research informs original design only; no candidate selection or integration is permitted.
+**Phase 1 music policy: instrumental BGM only.**
