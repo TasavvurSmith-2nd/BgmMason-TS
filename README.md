@@ -45,3 +45,26 @@ Review instrumental-only compliance by listening; prompt text or model descripti
 This README records the approved direction. The current reset branch contains documentation only; do not claim composition modules, tests, CI passes or production-quality BGM exist unless present and verified.
 
 **Phase 1 music policy: instrumental BGM only.**
+
+## Preserved candidate research list — reference only
+
+### AI music generation
+| Candidate | Research direction |
+|---|---|
+| [ACE-Step](https://github.com/ace-step/ACE-Step) | Music generation and editing/continuation workflows; evaluate instrumental quality and control. |
+| [AudioCraft / MusicGen](https://github.com/facebookresearch/audiocraft) | Text- and melody-conditioned music generation research. |
+| [Stable Audio Tools](https://github.com/Stability-AI/stable-audio-tools) | Conditional audio-generation infrastructure research. |
+| [DiffRhythm](https://github.com/ASLP-lab/DiffRhythm) | Full-length music generation research; instrumental suitability must be checked. |
+| [YuE](https://github.com/multimodal-art-projection/YuE) | Long-form music generation research; song-oriented and not a Phase 1 vocals route. |
+| VIBE | Text/video-conditioned short-form instrumental BGM research. |
+
+### Analysis and processing
+| Candidate | Research direction |
+|---|---|
+| [Essentia](https://github.com/MTG/essentia) | Music information retrieval, rhythm, tonal and spectral descriptors. |
+| [Librosa](https://github.com/librosa/librosa) | Beat/onset tracking, tempo and audio analysis. |
+| [Spotify Pedalboard](https://github.com/spotify/pedalboard) | Audio effects and processing such as EQ, compression, limiting, reverb and filters. |
+| [Demucs](https://github.com/facebookresearch/demucs) | Music source separation research. |
+| [Open-Unmix](https://github.com/sigsep/open-unmix-pytorch) | Alternative music source-separation research. |
+
+All entries remain research references only. Do not integrate, depend on, fork, vendor, copy or ship candidate code, models, weights, packages or adapters. Check exact licenses, hardware needs, instrumental-only compliance and output quality before considering any independently implemented method.
