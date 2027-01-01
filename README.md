@@ -1,5 +1,8 @@
 # BgmMason-TS
 
+> **Phase 1 authority (2027-01-01):** Active scope is instrumental-only, scene-timed background music with no lyrics, singing, vocals, or speech; validated 24 kHz mono PCM16 WAV output; provenance manifests; and handoff to AudioMason-TS. The deterministic oscillator-pad renderer is a CI/timeline fallback, not finished cinematic music. VIBE is the retained Apache-2.0 GPU research candidate (with its separately licensed Apache-2.0 SongBloom VAE dependency); it is not production-approved and has not passed real inference/listening or instrumental-only validation. Stable Audio, ACE-Step, MusicGen, Magenta RealTime, and HeartMuLa are excluded from the active integration path for licensing, hardware, or scope mismatch. Historical candidate notes below are reference only unless explicitly re-approved.
+
+
 **BgmMason-TS is a modular AI music composition and cinematic background-score engine, designed by TasavvurSmith with ChatGPT as AI development partner.**
 
 ## 1. Purpose
