@@ -26,7 +26,7 @@ class DirectorBgmIntakeTests(unittest.TestCase):
     def test_accepts_approved_hats_instruction(self):
         job = parse_director_instruction(packet())
         self.assertEqual(job.briefs[0].cue_id, "pond-tension")
-        self.assertEqual(job.requests[0].brief.instrumentation, ("strings", "low drone"))
+        self.assertEqual(job.briefs[0].instrumentation, ("strings", "low drone"))
 
     def test_rejects_unapproved_job(self):
         data = packet()
