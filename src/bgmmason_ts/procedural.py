@@ -68,8 +68,8 @@ class ProceduralBgmRenderer:
         intensity = max(0.0, min(1.0, float(brief.intensity)))
         instruments = {item.lower() for item in brief.instrumentation} or {"strings"}
         ambient = brief.style == "ambient"
-        attack = min(1.8 if ambient else 0.7, max(0.05, duration_seconds * 0.15))
         duration_seconds = brief.duration_ms / 1000.0
+        attack = min(1.8 if ambient else 0.7, max(0.05, duration_seconds * 0.15))
 
         with wave.open(str(output_path), "wb") as wav:
             wav.setnchannels(1)
