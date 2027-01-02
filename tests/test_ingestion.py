@@ -79,6 +79,29 @@ class BgmIngestionTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 inspect_source(path)
 
+    def test_compressed_audio_decodes_to_separate_pcm16_copy(self):
+        from src.bgmmason_ts.decode import decode_to_pcm16_wav
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "theme.m4a"
+            output = Path(directory) / "decoded" / "theme.wav"
+            source.write_bytes(b"source-bytes")
+            def fake_ffmpeg(args, **kwargs):
+                target = Path(args[-1])
+                with wave.open(str(target), "wb") as audio:
+                    audio.setnchannels(2)
+                    audio.setsampwidth(2)
+                    audio.setframerate(48000)
+                    audio.writeframes(bytes([1, 0, 2, 0]) * 4800)
+                return Mock(returncode=0)
+            with patch("src.bgmmason_ts.decode.shutil.which", return_value="/usr/bin/ffmpeg"), patch("src.bgmmason_ts.decode.subprocess.run", side_effect=fake_ffmpeg):
+                info = decode_to_pcm16_wav(source, output)
+            self.assertEqual(info.duration_ms, 100)
+            self.assertEqual(info.channels, 2)
+            self.assertEqual(source.read_bytes(), b"source-bytes")
+            self.assertTrue(output.is_file())
+            with self.assertRaises(FileExistsError):
+                decode_to_pcm16_wav(source, output)
+
 
 if __name__ == "__main__":
     unittest.main()
