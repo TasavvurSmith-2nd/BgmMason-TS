@@ -89,6 +89,25 @@ class ProceduralBgmTests(unittest.TestCase):
             self.assertTrue(dark_draft.qc.passed)
             self.assertTrue(calm_draft.qc.passed)
 
+
+    def test_instrumentation_selects_distinct_melodic_timbre(self):
+        strings = MusicBrief(
+            "same-cue", "scene", 0, 4000, "suspense", "ambient", True,
+            intensity=0.6, instrumentation=("strings",), theme_id="same-theme",
+        )
+        piano = MusicBrief(
+            "same-cue", "scene", 0, 4000, "suspense", "ambient", True,
+            intensity=0.6, instrumentation=("piano",), theme_id="same-theme",
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            renderer = ProceduralBgmRenderer()
+            string_draft = renderer.render_draft(strings, root / "strings.wav")
+            piano_draft = renderer.render_draft(piano, root / "piano.wav")
+            self.assertNotEqual(string_draft.sha256, piano_draft.sha256)
+            self.assertTrue(string_draft.qc.passed)
+            self.assertTrue(piano_draft.qc.passed)
+
     def test_duration_and_format_limits_are_explicit(self):
         renderer = ProceduralBgmRenderer()
         with tempfile.TemporaryDirectory() as directory:
