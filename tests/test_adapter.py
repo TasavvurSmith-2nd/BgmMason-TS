@@ -3,12 +3,13 @@ import unittest
 from pathlib import Path
 
 from src.bgmmason_ts.adapter import ProceduralBgmEngineAdapter
-from src.bgmmason_ts.contracts import MusicBrief
+from src.bgmmason_ts.approval import approve_procedural_bgm_draft
+from src.bgmmason_ts.contracts import InstrumentalReview, MusicBrief
 from src.bgmmason_ts.engine import BgmRequest
 
 
 class ProceduralBgmAdapterTests(unittest.TestCase):
-    def test_approved_brief_runs_through_adapter_to_real_draft(self):
+    def test_approved_brief_runs_through_adapter_to_reviewed_artifact(self):
         brief = MusicBrief("cue-adapter", "scene-1", 0, 1800, "suspense",
                            "ambient", True, intensity=0.6,
                            instrumentation=("strings",))
@@ -20,6 +21,14 @@ class ProceduralBgmAdapterTests(unittest.TestCase):
             self.assertEqual(draft.duration_ms, brief.duration_ms)
             self.assertEqual(draft.sample_rate_hz, 24000)
             self.assertTrue(draft.qc.passed)
+            review = InstrumentalReview(
+                "approved", "Synthetic test approval fixture",
+                contains_vocals=False, contains_lyrics=False,
+                contains_speech=False, contains_sfx=False,
+            )
+            artifact = approve_procedural_bgm_draft(brief, draft, review)
+            self.assertEqual(artifact.cue_id, brief.cue_id)
+            self.assertEqual(artifact.provenance.content_sha256, draft.sha256)
             self.assertTrue(adapter.capabilities.instrumental_only_guarantee)
 
     def test_rejects_unsupported_sample_rate_and_format(self):
