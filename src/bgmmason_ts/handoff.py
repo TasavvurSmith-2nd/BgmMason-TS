@@ -92,6 +92,7 @@ def build_handoff_artifacts(
         finally:
             if decoded != source:
                 decoded.unlink(missing_ok=True)
+        provenance = replace(asset.provenance, content_sha256=derived.output_sha256)
         artifacts.append(BgmHandoffArtifact(
             derived_path, placement.cue_id, placement.scene_id, placement.start_ms,
             placement.duration_ms, "BgmMason-TS-library-v1", provenance, review, source_hash
