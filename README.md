@@ -45,8 +45,8 @@ Review instrumental-only compliance by listening; prompt text or model descripti
 
 - Branch: phase-1-foundation. The repository exposes ProceduralBgmEngineAdapter (also available as ProceduralBgmAdapter), a local CPU adapter that validates Director-approved BgmRequest values before generating an unapproved instrumental WAV sketch.
 - The adapter enforces supported mood/style/instrumentation capability, WAV-only output and the fixed 24 kHz PCM16 handoff rate. Loop intent remains explicitly unsupported rather than silently ignored.
-- The original renderer produces deterministic strings/piano-like harmonic sketches with mood-specific chord progressions, articulated upper motifs and reusable theme seeds. This is an arrangement sketch, not finished cinematic BGM.
-- Latest verified CPU workflow run #53295553865 (run #108) passed 52 tests, generated a 12-second WAV sketch and manifest, uploaded the review artifact, and cleaned its temporary audio cache.
+- The original renderer produces deterministic strings/piano-like harmonic sketches with mood-specific chord progressions, a mood-scaled melodic phrase, selectable strings/piano lead timbres and reusable theme seeds. This is an arrangement sketch, not finished cinematic BGM.
+- Latest verified CPU workflow run #53296362161 (run #113) passed 53 tests, generated a 12-second WAV sketch and manifest, uploaded the review artifact, and cleaned its temporary audio cache.
 - The adapter does not bypass instrumental listening review. Only an explicit approved InstrumentalReview can create a final BgmArtifact; musicality, mood fit and instrumental-content review remain pending.
 - Repository-owned cache integrity, size limits, provenance checks, expiry and safe cleanup remain covered by CI. No audio assets or model weights are stored in StorageMason-TS or ResourceMason-TS.
 
