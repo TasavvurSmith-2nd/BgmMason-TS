@@ -1,6 +1,6 @@
 import unittest
 
-from src.bgmmason_ts.contracts import MusicBrief, InstrumentalReview
+from src.bgmmason_ts.contracts import AssetProvenance, MusicBrief, InstrumentalReview
 
 
 class BgmContractTests(unittest.TestCase):
@@ -34,6 +34,26 @@ class BgmContractTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             MusicBrief("cue1", "scene1", 0, 10000, "mood", "style", True,
                        instrumentation=("strings", ""))
+
+    def test_external_asset_requires_complete_licence_provenance(self):
+        with self.assertRaisesRegex(ValueError, "complete source"):
+            AssetProvenance("a1", "approved_external", "external source", "CC-BY")
+
+    def test_complete_external_asset_provenance_is_accepted(self):
+        item = AssetProvenance(
+            "a1", "approved_external", "Free Music Archive track",
+            "CC0 1.0 Universal",
+            attribution="No attribution required under CC0",
+            source_url="https://freemusicarchive.org/example-track",
+            creator="Example Artist",
+            license_url="https://creativecommons.org/publicdomain/zero/1.0/",
+            downloaded_on="2027-01-02",
+            content_sha256="b" * 64,
+            license_name="CC0 1.0 Universal",
+            license_version="1.0",
+            restrictions="No additional restrictions",
+        )
+        self.assertEqual(item.license_version, "1.0")
 
 
 if __name__ == "__main__":
