@@ -22,6 +22,7 @@ class BgmHandoffTests(unittest.TestCase):
                          "user permission")
         self.assertEqual(manifest["placements"][0]["asset"]["instrumental_review"]["status"],
                          "approved")
+        self.assertTrue(manifest["production_ready"])
 
     def test_manifest_rejects_out_of_timeline_placement(self):
         asset = BgmAsset("a1", "library/music.wav", "Suspense pad", "suspense",
