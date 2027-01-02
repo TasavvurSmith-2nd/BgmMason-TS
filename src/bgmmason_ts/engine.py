@@ -1,4 +1,4 @@
-"""Replaceable instrumental music generation boundary; no music model bundled."""
+"""Production BGM artifact contract; procedural sketches require instrumental review before handoff."""
 from __future__ import annotations
 
 from dataclasses import dataclass
