@@ -49,6 +49,28 @@ class ProceduralBgmTests(unittest.TestCase):
             second = renderer.render_draft(brief, root / "second.wav")
             self.assertEqual(first.sha256, second.sha256)
 
+    def test_theme_id_reuses_musical_seed_across_cues(self):
+        first_brief = MusicBrief(
+            "cue-a", "scene-a", 0, 1600, "suspense", "ambient", True,
+            intensity=0.6, instrumentation=("strings",), theme_id="main-theme",
+        )
+        same_theme = MusicBrief(
+            "cue-b", "scene-b", 0, 1600, "suspense", "ambient", True,
+            intensity=0.6, instrumentation=("strings",), theme_id="main-theme",
+        )
+        new_theme = MusicBrief(
+            "cue-c", "scene-c", 0, 1600, "suspense", "ambient", True,
+            intensity=0.6, instrumentation=("strings",), theme_id="secondary-theme",
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            renderer = ProceduralBgmRenderer()
+            first = renderer.render_draft(first_brief, root / "a.wav")
+            repeated = renderer.render_draft(same_theme, root / "b.wav")
+            distinct = renderer.render_draft(new_theme, root / "c.wav")
+            self.assertEqual(first.sha256, repeated.sha256)
+            self.assertNotEqual(first.sha256, distinct.sha256)
+
     def test_duration_and_format_limits_are_explicit(self):
         renderer = ProceduralBgmRenderer()
         with tempfile.TemporaryDirectory() as directory:
