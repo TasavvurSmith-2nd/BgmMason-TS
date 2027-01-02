@@ -67,6 +67,19 @@ class ProceduralBgmRenderer:
             (0.794, 1.0, 1.189),       # relative movement
             (1.0, 1.189, 1.414),       # open fifth colour
         )
+        # Mood shapes the harmonic roots as well as the timbre. Each cue keeps
+        # a coherent four-chord progression instead of repeating one fixed root.
+        mood_key = brief.mood.lower()
+        if mood_key in {"suspense", "dark", "sad"}:
+            root_semitones = (0, -2, -5, -7)
+        elif mood_key in {"calm", "peaceful", "serene"}:
+            root_semitones = (0, 5, 2, 7)
+        elif mood_key in {"hopeful", "uplifting", "happy"}:
+            root_semitones = (0, 7, 9, 5)
+        elif mood_key in {"epic", "heroic", "adventure"}:
+            root_semitones = (0, 5, 7, 3)
+        else:
+            root_semitones = (0, -5, -2, -7)
         chord_seconds = 4.0
         intensity = max(0.0, min(1.0, float(brief.intensity)))
         instruments = {item.lower() for item in brief.instrumentation} or {"strings"}
@@ -83,6 +96,7 @@ class ProceduralBgmRenderer:
                 t = i / rate
                 chord_index = int(t / chord_seconds) % len(chord_ratios)
                 chord = chord_ratios[chord_index]
+                chord_root = root * (2.0 ** (root_semitones[chord_index] / 12.0))
                 chord_phase = (t % chord_seconds) / chord_seconds
                 fade_in = min(1.0, t / attack)
                 fade_out = min(1.0, max(0.0, (duration_seconds - t) / min(1.5, max(0.05, duration_seconds * 0.15))))
@@ -95,7 +109,7 @@ class ProceduralBgmRenderer:
 
                 # Sustained chord bed with gentle harmonic colour.
                 for note_index, ratio in enumerate(chord):
-                    frequency = root * ratio * vibrato
+                    frequency = chord_root * ratio * vibrato
                     phase_offset = note_index * 0.17
                     if "strings" in instruments:
                         # Bowed-string-like additive tone: a bright harmonic stack,
@@ -122,7 +136,7 @@ class ProceduralBgmRenderer:
 
                 # Low sustained bass anchors the chord without overwhelming the pad.
                 bass_envelope = min(1.0, t * 3.0)
-                value += math.sin(2 * math.pi * (root * 0.5) * t) * 0.12 * bass_envelope
+                value += math.sin(2 * math.pi * (chord_root * 0.5) * t) * 0.12 * bass_envelope
 
                 # A restrained, clearly pitched upper string motif prevents the pad
                 # from collapsing into a static drone. Each note has its own attack/decay.
@@ -131,7 +145,7 @@ class ProceduralBgmRenderer:
                     motif_beat = t - motif_step * 0.8
                     motif_degree = (0, 1, 2, 1)[motif_step % 4]
                     motif_ratio = chord[motif_degree]
-                    motif_frequency = root * motif_ratio * 2.0
+                    motif_frequency = chord_root * motif_ratio * 2.0
                     motif_envelope = math.exp(-motif_beat * 2.4)
                     motif_phase = 2 * math.pi * motif_frequency * motif_beat
                     motif_tone = (
@@ -145,7 +159,7 @@ class ProceduralBgmRenderer:
                 # A restrained repeating upper-note motif gives the sketch a musical pulse.
                 beat = t % 0.75
                 motif_index = int(t / 0.75) % 3
-                motif_frequency = root * chord[motif_index] * 2.0
+                motif_frequency = chord_root * chord[motif_index] * 2.0
                 pluck_phase = 2 * math.pi * motif_frequency * beat
                 pluck_tone = (
                     math.sin(pluck_phase)
@@ -163,7 +177,7 @@ class ProceduralBgmRenderer:
                 if not ambient:
                     accent_phase = t % chord_seconds
                     accent = math.exp(-accent_phase * 8.0)
-                    value += math.sin(2 * math.pi * root * 0.5 * t) * accent * 0.055
+                    value += math.sin(2 * math.pi * chord_root * 0.5 * t) * accent * 0.055
 
                 value *= slow_motion * fade_in * fade_out * (0.14 + intensity * 0.22)
                 value += (rng.random() - 0.5) * 0.00035
