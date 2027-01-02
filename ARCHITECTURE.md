@@ -10,7 +10,7 @@ This document is synchronized with the locked scope in README. Candidate reposit
 4. Raise material blockers and decisions to the user; do not silently change locked requirements.
 5. Report evidence-based progress per repository and overall. Percentages represent verified milestones, not time estimates.
 
-The current phase-1-foundation implementation includes an original standard-library CPU procedural renderer for ambient/orchestral instrumental sketches and a PCM16 WAV technical-QC inspector. Tests and GitHub Actions verify real WAV generation and technical checks; this does not establish finished cinematic music or human listening approval.
+The current phase-1-foundation implementation includes an original standard-library CPU procedural instrumental renderer, a PCM16 WAV technical-QC inspector, and a concrete ProceduralBgmEngineAdapter that validates BgmRequest values before producing BgmDraft output. GitHub Actions verifies generated WAVs and technical checks; this does not establish finished cinematic music or human listening approval.
 
 ## Purpose and ownership
 
@@ -145,3 +145,12 @@ Prefer CPU-first and bounded-memory processing. If a proposed generation route c
 - Temporary cache cleanup is tested.
 - CPU CI verifies contracts, deterministic planning, timeline math, export, and manifests.
 - Production musical quality requires human listening approval.
+
+
+## Verified implementation status — 2027-01-02
+
+- `ProceduralBgmEngineAdapter` validates Director-approved BgmRequest contracts, supported styles/instrumentation, WAV-only output and the fixed 24 kHz handoff rate before invoking the renderer.
+- The original CPU renderer creates deterministic ambient/orchestral instrumental sketches with layered harmonic string/piano-like timbres, chord movement, articulated upper motifs and controlled envelopes. It rejects loop intent and unsupported instrumentation.
+- The latest Actions preview run #7 generated a 12-second ambient strings WAV. Technical QC passed at 24 kHz mono PCM16, RMS −25.04 dBFS, with no clipped samples.
+- `BgmDraft` remains explicitly pending instrumental listening review. The adapter does not bypass the approval gate; only a human-approved InstrumentalReview can create a final BgmArtifact.
+- This remains an arrangement sketch, not finished cinematic music. Musicality, mood fit and instrumental-only content still require human review. No audio assets or model weights are stored in StorageMason-TS or ResourceMason-TS.
