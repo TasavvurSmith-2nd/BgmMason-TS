@@ -5,6 +5,7 @@ from pathlib import Path
 
 from src.bgmmason_ts.contracts import MusicBrief
 from src.bgmmason_ts.procedural import ProceduralBgmRenderer
+from src.bgmmason_ts.wav_qc import inspect_wav
 
 
 class ProceduralBgmTests(unittest.TestCase):
@@ -14,9 +15,12 @@ class ProceduralBgmTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "cue.wav"
             draft = ProceduralBgmRenderer().render_draft(brief, path)
+            qc = inspect_wav(path)
             self.assertTrue(path.is_file())
             self.assertEqual(draft.status, "draft_requires_listening_review")
             self.assertEqual(len(draft.sha256), 64)
+            self.assertTrue(qc.passed)
+            self.assertEqual(qc.duration_ms, 5000)
             with wave.open(str(path), "rb") as wav:
                 self.assertEqual(wav.getframerate(), 24000)
                 self.assertEqual(wav.getnframes(), 120000)
