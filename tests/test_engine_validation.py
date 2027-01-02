@@ -1,7 +1,7 @@
 import unittest
 from pathlib import Path
 
-from src.bgmmason_ts.contracts import InstrumentalReview, MusicBrief
+from src.bgmmason_ts.contracts import AssetProvenance, InstrumentalReview, MusicBrief
 from src.bgmmason_ts.engine import (
     BgmRequest, BgmCapabilities, BgmArtifact,
     validate_bgm_request, validate_bgm_artifact,
@@ -23,6 +23,8 @@ class BgmEngineValidationTests(unittest.TestCase):
             "approved", "Listened end-to-end; instrumental only.",
             False, False, False, False,
         )
+        self.provenance = AssetProvenance("asset-1", "procedural", "cpu renderer",
+                                          "original procedural music", content_sha256="0" * 64)
 
     def test_request_requires_instrumental_only_guarantee(self):
         caps = BgmCapabilities("bgm-demo", frozenset({"ambient"}), True, True, True)
@@ -41,11 +43,11 @@ class BgmEngineValidationTests(unittest.TestCase):
 
     def test_artifact_must_match_cue_and_duration(self):
         artifact = BgmArtifact(Path("music.wav"), "different-cue", "bgm-demo",
-                               12000, 48000, self.review)
+                               12000, 48000, self.review, self.provenance)
         with self.assertRaisesRegex(ValueError, "cue_id"):
             validate_bgm_artifact(self.request, artifact, self.capabilities)
         wrong_duration = BgmArtifact(Path("music.wav"), "cue-1", "bgm-demo",
-                                     11000, 48000, self.review)
+                                     11000, 48000, self.review, self.provenance)
         with self.assertRaisesRegex(ValueError, "duration"):
             validate_bgm_artifact(self.request, wrong_duration, self.capabilities)
 
