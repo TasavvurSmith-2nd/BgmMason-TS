@@ -55,7 +55,9 @@ class ProceduralBgmRenderer:
 
         rate = self.sample_rate_hz
         frames = max(1, rate * brief.duration_ms // 1000)
-        rng = random.Random(int(hashlib.sha256(brief.cue_id.encode()).hexdigest()[:8], 16))
+        # A recurring theme_id reuses the same deterministic musical seed across cues.
+        seed_label = brief.theme_id or brief.cue_id
+        rng = random.Random(int(hashlib.sha256(seed_label.encode()).hexdigest()[:8], 16))
         vibrato_phase = rng.random() * math.tau
         root = 110.0 if brief.mood.lower() in {"suspense", "dark", "sad"} else 130.81
         # Four-chord cycle, voiced in a compact register to avoid muddy low harmonics.
