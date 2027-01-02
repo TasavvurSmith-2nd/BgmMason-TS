@@ -85,6 +85,10 @@ Every admitted track should have a stable ID and, where available:
 
 Original tracks remain immutable. Any trim, conversion, fades, gain changes, looping or other processing creates a separately identified derived asset linked to the original track ID and hash.
 
+## Current implementation note
+
+The first local ingestion adapter currently accepts uncompressed PCM WAV (mono/stereo, 8/16/24/32-bit) and records duration, sample rate, channels, size and SHA-256 without modifying the source. MP3/FLAC/OGG decoding and ZIP extraction are not yet implemented; selected tracks inside uploaded archives must be safely inspected and extracted in a later ingestion layer before registration. Registration always starts instrumental review as pending. Technical metadata cannot establish that a track is instrumental; human listening review remains mandatory.
+
 ## Instrumental and quality gates
 
 - Verify instrumental-only content by listening or a suitable evidence-backed check; filename and platform tags are not proof.
