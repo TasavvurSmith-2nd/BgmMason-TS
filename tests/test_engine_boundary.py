@@ -13,6 +13,7 @@ class BgmBoundaryTests(unittest.TestCase):
     def test_request_accepts_approved_brief(self):
         brief = MusicBrief("c1", "s1", 0, 10000, "suspense", "ambient", True)
         self.assertEqual(BgmRequest(brief).output_format, "wav")
+        self.assertEqual(BgmRequest(brief).sample_rate_hz, 24000)
 
     def test_capabilities_require_style(self):
         with self.assertRaises(ValueError):
