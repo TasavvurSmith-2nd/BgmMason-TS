@@ -71,6 +71,24 @@ class ProceduralBgmTests(unittest.TestCase):
             self.assertEqual(first.sha256, repeated.sha256)
             self.assertNotEqual(first.sha256, distinct.sha256)
 
+    def test_mood_changes_harmonic_progression(self):
+        suspense = MusicBrief(
+            "same-cue", "scene", 0, 3200, "suspense", "ambient", True,
+            intensity=0.6, instrumentation=("strings",), theme_id="shared-theme",
+        )
+        calm = MusicBrief(
+            "same-cue", "scene", 0, 3200, "calm", "ambient", True,
+            intensity=0.6, instrumentation=("strings",), theme_id="shared-theme",
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            renderer = ProceduralBgmRenderer()
+            dark_draft = renderer.render_draft(suspense, root / "suspense.wav")
+            calm_draft = renderer.render_draft(calm, root / "calm.wav")
+            self.assertNotEqual(dark_draft.sha256, calm_draft.sha256)
+            self.assertTrue(dark_draft.qc.passed)
+            self.assertTrue(calm_draft.qc.passed)
+
     def test_duration_and_format_limits_are_explicit(self):
         renderer = ProceduralBgmRenderer()
         with tempfile.TemporaryDirectory() as directory:
