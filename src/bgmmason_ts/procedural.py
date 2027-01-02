@@ -30,7 +30,7 @@ class BgmDraft:
 
 
 class ProceduralBgmRenderer:
-    """Render original harmonic instrumental sketches with bounded CPU/memory."""
+    """Render bounded-memory original chord, bass and motif sketches on CPU."""
 
     engine_id = "bgm-procedural-cpu-v1"
     sample_rate_hz = 24000
@@ -44,25 +44,33 @@ class ProceduralBgmRenderer:
             raise ValueError(f"unsupported procedural BGM style: {brief.style}")
         if brief.loop_intent:
             raise ValueError("loop intent is not supported by this procedural sketch renderer")
-        unsupported_instruments = set(item.lower() for item in brief.instrumentation) - self.supported_instrumentation
-        if unsupported_instruments:
-            raise ValueError(f"unsupported procedural instrumentation: {sorted(unsupported_instruments)}")
+        unsupported = set(item.lower() for item in brief.instrumentation) - self.supported_instrumentation
+        if unsupported:
+            raise ValueError(f"unsupported procedural instrumentation: {sorted(unsupported)}")
         if output_path.suffix.lower() != ".wav":
             raise ValueError("procedural BGM renderer currently exports WAV only")
         if brief.duration_ms > 60000:
             raise ValueError("procedural sketch duration is limited to 60000 ms")
         output_path.parent.mkdir(parents=True, exist_ok=True)
+
         rate = self.sample_rate_hz
         frames = max(1, rate * brief.duration_ms // 1000)
         rng = random.Random(int(hashlib.sha256(brief.cue_id.encode()).hexdigest()[:8], 16))
-        # Slow minor/major-adjacent chord cycle; instrumentation labels select simple timbral weights.
         root = 110.0 if brief.mood.lower() in {"suspense", "dark", "sad"} else 130.81
-        chords = ((1.0, 1.189, 1.498), (1.0, 1.26, 1.498),
-                  (0.891, 1.122, 1.335), (1.0, 1.189, 1.414))
+        # Four-chord cycle, voiced in a compact register to avoid muddy low harmonics.
+        chord_ratios = (
+            (1.0, 1.189, 1.498),       # minor
+            (0.891, 1.122, 1.335),     # suspended/darker movement
+            (0.794, 1.0, 1.189),       # relative movement
+            (1.0, 1.189, 1.414),       # open fifth colour
+        )
         chord_seconds = 4.0
         intensity = max(0.0, min(1.0, float(brief.intensity)))
-        instrumentation = " ".join(brief.instrumentation).lower()
-        attack = 1.8 if brief.style == "ambient" else 0.7
+        instruments = {item.lower() for item in brief.instrumentation}
+        ambient = brief.style == "ambient"
+        attack = 1.8 if ambient else 0.7
+        duration_seconds = brief.duration_ms / 1000.0
+
         with wave.open(str(output_path), "wb") as wav:
             wav.setnchannels(1)
             wav.setsampwidth(2)
@@ -70,35 +78,58 @@ class ProceduralBgmRenderer:
             chunk = bytearray()
             for i in range(frames):
                 t = i / rate
-                chord_index = int(t / chord_seconds) % len(chords)
-                chord = chords[chord_index]
-                phase = (t % chord_seconds) / chord_seconds
+                chord_index = int(t / chord_seconds) % len(chord_ratios)
+                chord = chord_ratios[chord_index]
+                chord_phase = (t % chord_seconds) / chord_seconds
                 fade_in = min(1.0, t / attack)
-                fade_out = min(1.0, max(0.0, (brief.duration_ms / 1000 - t) / 1.5))
-                motion = 0.92 + 0.08 * math.sin(2 * math.pi * 0.11 * t)
-                sample_value = 0.0
-                for j, ratio in enumerate(chord):
-                    freq = root * ratio * (1.0 if j == 0 else 2.0)
-                    partial = math.sin(2 * math.pi * freq * t)
-                    partial += 0.22 * math.sin(2 * math.pi * freq * 2.01 * t)
-                    weight = (0.55 if j == 0 else 0.32)
-                    if "strings" in instrumentation:
-                        weight *= 1.12
-                    if "piano" in instrumentation:
-                        partial = math.sin(2 * math.pi * freq * t) * math.exp(-phase * 1.8)
-                    sample_value += partial * weight
-                if brief.style == "orchestral":
-                    sample_value += 0.10 * math.sin(2 * math.pi * root * 0.5 * t)
-                # Tiny seeded variation avoids identical phase texture without stochastic loud transients.
-                sample_value *= motion * fade_in * fade_out * (0.16 + intensity * 0.22)
-                sample_value += (rng.random() - 0.5) * 0.0008
-                sample_value = max(-0.88, min(0.88, sample_value))
-                chunk.extend(struct.pack("<h", int(sample_value * 32767)))
+                fade_out = min(1.0, max(0.0, (duration_seconds - t) / 1.5))
+                slow_motion = 0.96 + 0.04 * math.sin(2 * math.pi * 0.09 * t)
+                vibrato = 1.0 + 0.0025 * math.sin(2 * math.pi * 0.23 * t)
+                value = 0.0
+
+                # Sustained chord bed with gentle harmonic colour.
+                for note_index, ratio in enumerate(chord):
+                    frequency = root * ratio * vibrato
+                    phase_offset = note_index * 0.17
+                    fundamental = math.sin(2 * math.pi * frequency * t + phase_offset)
+                    second = math.sin(2 * math.pi * frequency * 2.0 * t + phase_offset) * 0.18
+                    third = math.sin(2 * math.pi * frequency * 3.0 * t + phase_offset) * 0.055
+                    note_weight = 0.30 if note_index == 0 else 0.19
+                    if "strings" in instruments:
+                        value += (fundamental + second + third) * note_weight
+                    else:
+                        value += (fundamental + second) * note_weight
+
+                # Low sustained bass anchors the chord without overwhelming the pad.
+                bass_envelope = min(1.0, t * 3.0)
+                value += math.sin(2 * math.pi * (root * 0.5) * t) * 0.12 * bass_envelope
+
+                # A restrained repeating upper-note motif gives the sketch a musical pulse.
+                beat = t % 0.75
+                motif_index = int(t / 0.75) % 3
+                motif_frequency = root * chord[motif_index] * 2.0
+                pluck = math.exp(-beat * 5.0) * math.sin(2 * math.pi * motif_frequency * t)
+                if "piano" in instruments:
+                    value += pluck * 0.16
+                elif not ambient:
+                    value += pluck * 0.055
+
+                # Orchestral sketches receive a quiet low accent at each chord change.
+                if not ambient:
+                    accent_phase = t % chord_seconds
+                    accent = math.exp(-accent_phase * 8.0)
+                    value += math.sin(2 * math.pi * root * 0.5 * t) * accent * 0.055
+
+                value *= slow_motion * fade_in * fade_out * (0.14 + intensity * 0.22)
+                value += (rng.random() - 0.5) * 0.00035
+                value = max(-0.88, min(0.88, value))
+                chunk.extend(struct.pack("<h", int(value * 32767)))
                 if len(chunk) >= 8192:
                     wav.writeframesraw(chunk)
                     chunk.clear()
             if chunk:
                 wav.writeframesraw(chunk)
+
         qc = inspect_wav(output_path)
         if not qc.passed:
             raise RuntimeError("generated BGM draft failed technical WAV QC")
