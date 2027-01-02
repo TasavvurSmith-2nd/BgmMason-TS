@@ -28,6 +28,11 @@ class ProceduralBgmAdapterTests(unittest.TestCase):
             )
             artifact = approve_procedural_bgm_draft(brief, draft, review)
             self.assertEqual(artifact.cue_id, brief.cue_id)
+            self.assertEqual(artifact.scene_id, brief.scene_id)
+            self.assertEqual(artifact.start_ms, brief.start_ms)
+            self.assertEqual(artifact.mood, brief.mood)
+            self.assertEqual(artifact.style, brief.style)
+            self.assertEqual(artifact.theme_id, brief.theme_id)
             self.assertEqual(artifact.provenance.content_sha256, draft.sha256)
             self.assertTrue(adapter.capabilities.instrumental_only_guarantee)
 
