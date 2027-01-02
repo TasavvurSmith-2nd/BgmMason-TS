@@ -1,0 +1,67 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+from src.bgmmason_ts.contracts import AssetProvenance, InstrumentalReview, MusicBrief
+from src.bgmmason_ts.library import BgmAsset, BgmLibrary, file_sha256, write_catalogue
+
+
+def asset(asset_id="suspense-pad", duration=60000, review=None):
+    return BgmAsset(asset_id, "library/suspense.wav", "Suspense atmospheric pad",
+                    "suspense", "ambient", ("mystery", "dark atmosphere"), duration,
+                    AssetProvenance(asset_id, "user_provided", "user upload", "user permission"),
+                    True, review or InstrumentalReview("approved", "listened; clean instrumental",
+                                                       False, False, False, False),
+                    ("strings", "pad"), "main-theme", "b" * 64)
+
+
+class BgmLibraryTests(unittest.TestCase):
+    def test_matching_is_ranked_and_stable(self):
+        library = BgmLibrary([asset("z-track"), asset("a-track")])
+        brief = MusicBrief("c1", "s1", 1000, 20000, "suspense", "ambient", True,
+                           instrumentation=("strings",), theme_id="main-theme")
+        self.assertEqual([x.asset_id for x in library.find_matches(brief)],
+                         ["a-track", "z-track"])
+
+    def test_pending_instrumental_review_is_not_selectable(self):
+        library = BgmLibrary([asset(review=InstrumentalReview("pending"))])
+        brief = MusicBrief("c1", "s1", 0, 10000, "suspense", "ambient", True)
+        with self.assertRaises(LookupError):
+            library.place(brief, 20000)
+
+    def test_short_track_requires_explicit_loop_intent(self):
+        library = BgmLibrary([asset(duration=5000)])
+        brief = MusicBrief("c1", "s1", 0, 10000, "suspense", "ambient", True)
+        with self.assertRaises(ValueError):
+            library.place(brief, 20000)
+        looped = MusicBrief("c2", "s1", 0, 10000, "suspense", "ambient", True,
+                            loop_intent=True)
+        self.assertTrue(library.place(looped, 20000).loop_required)
+
+    def test_no_match_fails_closed(self):
+        library = BgmLibrary([asset()])
+        brief = MusicBrief("c1", "s1", 0, 10000, "cheerful", "orchestral", True)
+        with self.assertRaises(LookupError):
+            library.place(brief, 20000)
+
+    def test_duplicate_ids_rejected(self):
+        with self.assertRaises(ValueError):
+            BgmLibrary([asset(), asset()])
+
+    def test_catalogue_export_is_deterministic(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "catalogue.json"
+            write_catalogue(target, BgmLibrary([asset()]))
+            first = target.read_bytes()
+            write_catalogue(target, BgmLibrary([asset()]))
+            self.assertEqual(first, target.read_bytes())
+
+    def test_hash_helper(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "sample.bin"
+            target.write_bytes(b"sample")
+            self.assertEqual(len(file_sha256(target)), 64)
+
+
+if __name__ == "__main__":
+    unittest.main()
