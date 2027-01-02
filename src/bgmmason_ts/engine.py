@@ -42,6 +42,11 @@ class BgmRequest:
 class BgmArtifact:
     path: Path
     cue_id: str
+    scene_id: str
+    start_ms: int
+    mood: str
+    style: str
+    theme_id: str | None
     engine_id: str
     duration_ms: int
     sample_rate_hz: int
@@ -49,8 +54,12 @@ class BgmArtifact:
     provenance: AssetProvenance
 
     def __post_init__(self) -> None:
-        if not self.cue_id or not self.engine_id or not self.path.name:
-            raise ValueError("cue_id, engine_id and artifact path are required")
+        if not self.cue_id or not self.scene_id or not self.mood or not self.style or not self.engine_id or not self.path.name:
+            raise ValueError("cue, scene, mood, style, engine and artifact path metadata are required")
+        if isinstance(self.start_ms, bool) or not isinstance(self.start_ms, int) or self.start_ms < 0:
+            raise ValueError("artifact start_ms must be a non-negative integer")
+        if self.theme_id is not None and not self.theme_id.strip():
+            raise ValueError("theme_id must be omitted or non-empty")
         if self.duration_ms <= 0 or self.sample_rate_hz <= 0:
             raise ValueError("audio duration and sample rate must be positive")
         if self.review.status != "approved":
@@ -99,6 +108,14 @@ def validate_bgm_artifact(request: BgmRequest, artifact: BgmArtifact,
         raise ValueError("artifact engine_id does not match selected engine")
     if artifact.cue_id != request.brief.cue_id:
         raise ValueError("artifact cue_id does not match approved brief")
+    if (
+        artifact.scene_id != request.brief.scene_id
+        or artifact.start_ms != request.brief.start_ms
+        or artifact.mood != request.brief.mood
+        or artifact.style != request.brief.style
+        or artifact.theme_id != request.brief.theme_id
+    ):
+        raise ValueError("artifact scene/timeline/theme metadata does not match approved brief")
     if artifact.duration_ms != request.brief.duration_ms:
         raise ValueError("artifact duration does not match approved cue duration")
     if artifact.sample_rate_hz != request.sample_rate_hz:
