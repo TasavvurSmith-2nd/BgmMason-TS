@@ -1,4 +1,5 @@
 import hashlib
+import shutil
 import struct
 import tempfile
 import unittest
@@ -89,6 +90,46 @@ class BgmLibraryPipelineTests(unittest.TestCase):
                 self.assertEqual(audio.getnchannels(), 2)
                 self.assertEqual(audio.getnframes(), 36000)
             self.assertEqual(original.read_bytes(), original_bytes)
+
+    @unittest.skipUnless(shutil.which("ffmpeg"), "local FFmpeg is not installed")
+    def test_compressed_flac_source_runs_through_full_handoff(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            wav_source = root / "source.wav"
+            flac_source = root / "source.flac"
+            with wave.open(str(wav_source), "wb") as audio:
+                audio.setnchannels(2)
+                audio.setsampwidth(2)
+                audio.setframerate(48000)
+                audio.writeframes(struct.pack("<hh", 1000, -1000) * 48000)
+            subprocess.run([shutil.which("ffmpeg"), "-nostdin", "-v", "error", "-y",
+                            "-i", str(wav_source), "-c:a", "flac", str(flac_source)],
+                           check=True, capture_output=True, timeout=30)
+            digest = hashlib.sha256(flac_source.read_bytes()).hexdigest()
+            provenance = AssetProvenance("compressed-theme", "user_provided",
+                                          "local FLAC fixture", "test permission",
+                                          content_sha256=digest)
+            library = BgmLibrary()
+            asset = register_track(library, flac_source, asset_id="compressed-theme",
+                                   title="Suspense theme", mood="suspense", style="ambient",
+                                   tags=("mystery",), provenance=provenance,
+                                   rights_verified=True)
+            library.record_review(asset.asset_id, InstrumentalReview(
+                "approved", "Instrumental only.", False, False, False, False
+            ))
+            brief = MusicBrief("flac-cue", "scene-1", 0, 500, "suspense",
+                               "ambient", True, loop_intent=False)
+            placement = library.place(brief, 1000)
+            artifact = build_handoff_artifacts(
+                library, [placement], None, root / "handoff"
+            )[0]
+            self.assertEqual(artifact.source_codec_name, "flac")
+            self.assertEqual(artifact.source_sample_rate_hz, 48000)
+            with wave.open(str(artifact.path), "rb") as output:
+                self.assertEqual(output.getframerate(), 24000)
+                self.assertEqual(output.getnchannels(), 2)
+                self.assertEqual(output.getnframes(), 12000)
 
 
 if __name__ == "__main__":
