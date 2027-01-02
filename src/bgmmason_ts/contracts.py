@@ -41,13 +41,6 @@ class MusicBrief:
             value = getattr(self, name)
             if getattr(self, name) is not None and not getattr(self, name).strip():
                 raise ValueError(f"{name} must be omitted or contain non-empty text")
-        if self.acquisition_route == "approved_external":
-            required = (
-                self.source_url, self.creator, self.license_name, self.license_version,
-                self.license_url, self.downloaded_on, self.attribution, self.restrictions,
-            )
-            if any(value is None for value in required):
-                raise ValueError("approved external assets require complete source, creator, licence, date, attribution and restrictions provenance")
 
 @dataclass(frozen=True)
 class InstrumentalReview:
@@ -102,3 +95,10 @@ class AssetProvenance:
             value = getattr(self, name)
             if value is not None and (not isinstance(value, str) or not value.strip()):
                 raise ValueError(f"{name} must be omitted or contain non-empty text")
+        if self.acquisition_route == "approved_external":
+            required = (
+                self.source_url, self.creator, self.license_name, self.license_version,
+                self.license_url, self.downloaded_on, self.attribution, self.restrictions,
+            )
+            if any(value is None for value in required):
+                raise ValueError("approved external assets require complete source, creator, licence, date, attribution and restrictions provenance")
