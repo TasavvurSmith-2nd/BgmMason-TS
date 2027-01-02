@@ -64,6 +64,12 @@ class BgmLibraryPipelineTests(unittest.TestCase):
             )
             self.assertEqual(len(artifacts), 1)
             artifact = artifacts[0]
+            self.assertEqual(artifact.trim_start_ms, 0)
+            self.assertIsNone(artifact.trim_end_ms)
+            self.assertEqual(artifact.fade_in_ms, 100)
+            self.assertEqual(artifact.fade_out_ms, 100)
+            self.assertEqual(artifact.gain_db, -3.0)
+            self.assertTrue(artifact.looped)
             manifest = build_manifest(library, [placement], "request-01", 2000)
             self.assertTrue(manifest["production_ready"])
             self.assertEqual(
