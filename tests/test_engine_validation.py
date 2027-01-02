@@ -53,7 +53,7 @@ class BgmEngineValidationTests(unittest.TestCase):
 
     def test_valid_reviewed_artifact_passes(self):
         artifact = BgmArtifact(Path("music.wav"), "cue-1", "bgm-demo",
-                               12000, 48000, self.review)
+                               12000, 24000, self.review, self.provenance)
         validate_bgm_request(self.request, self.capabilities)
         validate_bgm_artifact(self.request, artifact, self.capabilities)
 
