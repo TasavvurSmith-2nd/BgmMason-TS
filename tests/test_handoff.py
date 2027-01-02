@@ -143,6 +143,20 @@ class BgmHandoffTests(unittest.TestCase):
                 build_handoff_artifacts(library, [placement],
                     {"music": pending}, root / "handoff")
 
+    def test_manifest_respects_explicit_placement_review_gate(self):
+        from src.bgmmason_ts.library import BgmPlacement
+        asset = BgmAsset("a1", "library/music.wav", "Suspense pad", "suspense",
+                         "ambient", ("mystery",), 30000,
+                         AssetProvenance("a1", "user_provided", "user upload", "permission"),
+                         True, InstrumentalReview("approved", "listened",
+                                                  False, False, False, False))
+        library = BgmLibrary([asset])
+        placement = BgmPlacement("cue1", "scene-3", "a1", 1000, 10000,
+                                 False, "b" * 64, True)
+        manifest = build_manifest(library, [placement], "request-1", 20000)
+        self.assertFalse(manifest["production_ready"])
+        self.assertEqual(manifest["review_required_asset_ids"], ["a1"])
+
 
 if __name__ == "__main__":
     unittest.main()
