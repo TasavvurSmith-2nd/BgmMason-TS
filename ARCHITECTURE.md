@@ -149,11 +149,9 @@ Prefer CPU-first and bounded-memory processing. If a proposed generation route c
 
 ## Verified implementation status — 2027-01-02
 
-- `ProceduralBgmEngineAdapter` validates Director-approved BgmRequest contracts, supported styles/instrumentation, WAV-only output and the fixed 24 kHz handoff rate before invoking the renderer.
-- The original CPU renderer creates deterministic ambient/orchestral instrumental sketches with layered harmonic string/piano-like timbres, mood-specific four-chord harmonic progressions, articulated upper motifs and controlled envelopes. A recurring `theme_id` reuses deterministic seed material across separate cues, with tests confirming same-theme consistency and distinct-theme variation. It rejects loop intent and unsupported instrumentation.
-- An earlier Actions preview run #7 generated a 12-second ambient strings WAV. Technical QC passed at 24 kHz mono PCM16, RMS −25.04 dBFS, with no clipped samples.
-- `BgmDraft` remains explicitly pending instrumental listening review. The adapter does not bypass the approval gate; only a human-approved InstrumentalReview can create a final BgmArtifact; the approval gate re-hashes actual WAV bytes after QC and rejects post-render modification.
-- This remains an arrangement sketch, not finished cinematic music. Musicality, mood fit and instrumental-only content still require human review. The repository-owned `LocalAssetCache` now enforces cache-root containment, aggregate size caps, SHA-256/provenance integrity, provenance-bound safe cleanup and expiry metadata; these lifecycle behaviours are covered by passing CPU CI tests (48 tests passed in the latest run). No audio assets or model weights are stored in StorageMason-TS or ResourceMason-TS.
-
-
-Latest verified CPU workflow run #53286584969 passed all 48 tests, generated and uploaded a 12-second WAV sketch and manifest, and removed the temporary local audio asset after upload. Mood-specific harmonic progressions remain draft composition work pending human listening review.
+- ProceduralBgmEngineAdapter (alias: ProceduralBgmAdapter) validates Director-approved BgmRequest contracts, supported style/instrumentation, duration, WAV-only output and the fixed 24 kHz sample rate before rendering.
+- The adapter returns an unapproved BgmDraft. Only an explicit approved InstrumentalReview can create a final BgmArtifact; the approval helper verifies the audio hash after QC.
+- The original CPU renderer creates deterministic ambient/orchestral instrumental sketches using layered harmonic string/piano-like timbres, mood-specific four-chord progressions, articulated upper motifs and reusable theme seeds. It rejects unsupported loops and instrumentation.
+- Latest verified CPU workflow run #53295553865 (run #108) passed 52 tests, generated a 12-second WAV preview and manifest, uploaded the review artifact, and cleaned the local audio cache.
+- This remains an arrangement sketch, not finished cinematic music. Musicality, mood fit, transitions and instrumental-only content require human listening review.
+- Cache integrity, provenance, size limits, expiry and safe cleanup remain covered by CI. Audio assets and model weights are not stored in StorageMason-TS or ResourceMason-TS.
