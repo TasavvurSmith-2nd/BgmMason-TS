@@ -4,7 +4,7 @@ from pathlib import Path
 
 from src.bgmmason_ts.contracts import MusicBrief
 from src.bgmmason_ts.engine import BgmRequest
-from src.bgmmason_ts.procedural_adapter import ProceduralBgmAdapter
+from src.bgmmason_ts.procedural_adapter import ProceduralBgmAdapter, ProceduralBgmEngineAdapter
 
 
 class ProceduralBgmAdapterTests(unittest.TestCase):
@@ -13,6 +13,9 @@ class ProceduralBgmAdapterTests(unittest.TestCase):
             "theme-cue-01", "scene-01", 0, 1800, "suspense", "ambient", True,
             intensity=0.65, instrumentation=("strings",), theme_id="main-theme",
         )
+
+    def test_architecture_engine_adapter_name_is_exported(self):
+        self.assertIs(ProceduralBgmEngineAdapter, ProceduralBgmAdapter)
 
     def test_adapter_generates_a_real_unapproved_instrumental_cpu_draft(self):
         with tempfile.TemporaryDirectory() as directory:
