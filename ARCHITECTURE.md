@@ -87,7 +87,7 @@ Original tracks remain immutable. Any trim, conversion, fades, gain changes, loo
 
 ## Current implementation note
 
-The local ingestion foundation safely stages WAV/MP3/FLAC/OGG/M4A/AAC members from ZIP archives, rejects path traversal, links, encrypted entries and oversized archives, and reports ignored non-audio files. FFprobe inspects WAV and supported compressed formats; registration records source duration, sample rate, channels, size and SHA-256 without modifying originals. At handoff, local FFmpeg decodes compressed or non-24 kHz sources to 24 kHz PCM16 WAV, then non-destructive cue-length trim/loop processing and technical WAV QC run before an artifact is emitted. Instrumental review always begins pending; technical metadata cannot establish that a track is instrumental, so human listening review remains mandatory.
+The local ingestion foundation safely stages WAV/MP3/FLAC/OGG/M4A/AAC members from ZIP archives, rejects path traversal, links, encrypted entries and oversized archives, and reports ignored non-audio files. FFprobe inspects WAV and supported compressed formats; registration records source duration, sample rate, channels, size and SHA-256 without modifying originals. At handoff, local FFmpeg decodes compressed or non-24 kHz sources to 24 kHz PCM16 WAV, then non-destructive cue-length trim/loop processing and technical WAV QC run before an artifact is emitted. Instrumental review always begins pending and its detailed decision is persisted in the catalogue. Pending or rejected tracks are excluded from selection; only an approved instrumental review can pass handoff. Technical metadata cannot establish that a track is instrumental, so human listening review remains mandatory.
 
 ## Instrumental and quality gates
 
