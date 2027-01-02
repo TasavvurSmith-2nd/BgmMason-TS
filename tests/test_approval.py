@@ -19,6 +19,16 @@ class BgmApprovalTests(unittest.TestCase):
             self.assertEqual(artifact.provenance.content_sha256, draft.sha256)
             self.assertEqual(artifact.review.status, "approved")
 
+    def test_approval_rejects_audio_changed_after_qc(self):
+        brief = MusicBrief("cue-2", "scene-1", 0, 2000, "suspense", "ambient", True)
+        review = InstrumentalReview("approved", "Approved fixture.", False, False, False, False)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "tampered.wav"
+            draft = ProceduralBgmRenderer().render_draft(brief, path)
+            path.write_bytes(path.read_bytes() + b"tamper")
+            with self.assertRaisesRegex(ValueError, "bytes changed after technical QC"):
+                approve_procedural_bgm_draft(brief, draft, review)
+
     def test_pending_review_cannot_approve_draft(self):
         brief = MusicBrief("cue-1", "scene-1", 0, 2000, "suspense", "ambient", True)
         with tempfile.TemporaryDirectory() as directory:
