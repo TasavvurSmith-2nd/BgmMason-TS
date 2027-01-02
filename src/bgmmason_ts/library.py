@@ -100,7 +100,6 @@ class BgmLibrary:
         return updated
 
     def find_matches(self, brief: MusicBrief) -> tuple[BgmAsset, ...]:
-        terms = _terms(brief.mood, brief.style, *brief.instrumentation, brief.theme_id)
         ranked: list[tuple[int, str, BgmAsset]] = []
         for asset in self._assets.values():
             if not asset.rights_verified or asset.instrumental_review.status != "approved":
