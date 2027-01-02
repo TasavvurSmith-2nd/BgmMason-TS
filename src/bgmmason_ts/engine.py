@@ -16,6 +16,7 @@ class BgmCapabilities:
     supports_looping: bool
     supports_instrumentation_control: bool
     instrumental_only_guarantee: bool = False
+    supports_intensity_control: bool = False
 
     def __post_init__(self) -> None:
         if not self.engine_id.strip() or not self.styles:
@@ -67,3 +68,35 @@ class BgmEngine(Protocol):
     def capabilities(self) -> BgmCapabilities: ...
 
     def generate(self, request: BgmRequest) -> BgmArtifact: ...
+
+
+def validate_bgm_request(request: BgmRequest, capabilities: BgmCapabilities) -> None:
+    """Reject cues the selected engine cannot deliver as instrumental music."""
+    brief = request.brief
+    if not capabilities.instrumental_only_guarantee:
+        raise ValueError("engine must guarantee instrumental-only generation")
+    if brief.style not in capabilities.styles:
+        raise ValueError(f"engine does not support music style: {brief.style}")
+    if not capabilities.supports_duration_control:
+        raise ValueError("engine cannot honour requested cue duration")
+    if brief.loop_intent and not capabilities.supports_looping:
+        raise ValueError("engine cannot honour loop intent")
+    if brief.instrumentation and not capabilities.supports_instrumentation_control:
+        raise ValueError("engine cannot honour requested instrumentation")
+    if brief.intensity != 0.5 and not capabilities.supports_intensity_control:
+        raise ValueError("engine cannot honour requested music intensity")
+
+
+def validate_bgm_artifact(request: BgmRequest, artifact: BgmArtifact,
+                          capabilities: BgmCapabilities) -> None:
+    """Bind reviewed instrumental audio to its approved cue and duration."""
+    if artifact.engine_id != capabilities.engine_id:
+        raise ValueError("artifact engine_id does not match selected engine")
+    if artifact.cue_id != request.brief.cue_id:
+        raise ValueError("artifact cue_id does not match approved brief")
+    if artifact.duration_ms != request.brief.duration_ms:
+        raise ValueError("artifact duration does not match approved cue duration")
+    if artifact.sample_rate_hz != request.sample_rate_hz:
+        raise ValueError("artifact sample rate does not match request")
+    if not capabilities.instrumental_only_guarantee:
+        raise ValueError("selected engine lacks instrumental-only guarantee")
