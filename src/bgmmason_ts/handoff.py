@@ -48,7 +48,7 @@ def _pcm16_source(source: Path, output_dir: Path, stem: str) -> Path:
 def build_handoff_artifacts(
     library: BgmLibrary,
     placements: Iterable[BgmPlacement],
-    reviews: Mapping[str, InstrumentalReview],
+    reviews: Mapping[str, InstrumentalReview] | None,
     output_dir: Path,
     *,
     processing_by_cue: Mapping[str, Mapping[str, int | float]] | None = None,
