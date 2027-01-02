@@ -84,21 +84,38 @@ class ProceduralBgmRenderer:
                 fade_in = min(1.0, t / attack)
                 fade_out = min(1.0, max(0.0, (duration_seconds - t) / min(1.5, max(0.05, duration_seconds * 0.15))))
                 slow_motion = 0.96 + 0.04 * math.sin(2 * math.pi * 0.09 * t)
-                vibrato = 1.0 + 0.0025 * math.sin(2 * math.pi * 0.23 * t)
+                vibrato = 1.0 + 0.0038 * math.sin(2 * math.pi * 5.1 * t + vibrato_phase)
+                chord_attack = min(1.0, chord_phase * chord_seconds / 0.24)
+                chord_release = min(1.0, (1.0 - chord_phase) * chord_seconds / 0.18)
+                chord_envelope = min(chord_attack, chord_release)
                 value = 0.0
 
                 # Sustained chord bed with gentle harmonic colour.
                 for note_index, ratio in enumerate(chord):
                     frequency = root * ratio * vibrato
                     phase_offset = note_index * 0.17
-                    fundamental = math.sin(2 * math.pi * frequency * t + phase_offset)
-                    second = math.sin(2 * math.pi * frequency * 2.0 * t + phase_offset) * 0.18
-                    third = math.sin(2 * math.pi * frequency * 3.0 * t + phase_offset) * 0.055
-                    note_weight = 0.30 if note_index == 0 else 0.19
                     if "strings" in instruments:
-                        value += (fundamental + second + third) * note_weight
+                        # Bowed-string-like additive tone: a bright harmonic stack,
+                        # a lightly detuned ensemble layer, and a slow bow envelope.
+                        harmonics = (
+                            math.sin(2 * math.pi * frequency * t + phase_offset)
+                            + 0.42 * math.sin(2 * math.pi * frequency * 2.0 * t + phase_offset)
+                            + 0.22 * math.sin(2 * math.pi * frequency * 3.0 * t + phase_offset)
+                            + 0.11 * math.sin(2 * math.pi * frequency * 4.0 * t + phase_offset)
+                            + 0.055 * math.sin(2 * math.pi * frequency * 5.0 * t + phase_offset)
+                        )
+                        ensemble = math.sin(2 * math.pi * frequency * 1.003 * t + phase_offset + 0.08)
+                        note_weight = 0.20 if note_index == 0 else 0.145
+                        value += (harmonics + ensemble * 0.32) * note_weight * chord_envelope
                     else:
-                        value += (fundamental + second) * note_weight
+                        # Piano-like struck tone with stronger upper partials.
+                        piano_tone = (
+                            math.sin(2 * math.pi * frequency * t + phase_offset)
+                            + 0.36 * math.sin(2 * math.pi * frequency * 2.01 * t + phase_offset)
+                            + 0.16 * math.sin(2 * math.pi * frequency * 3.04 * t + phase_offset)
+                            + 0.07 * math.sin(2 * math.pi * frequency * 4.08 * t + phase_offset)
+                        )
+                        value += piano_tone * (0.22 if note_index == 0 else 0.13)
 
                 # Low sustained bass anchors the chord without overwhelming the pad.
                 bass_envelope = min(1.0, t * 3.0)
@@ -116,20 +133,28 @@ class ProceduralBgmRenderer:
                     motif_phase = 2 * math.pi * motif_frequency * motif_beat
                     motif_tone = (
                         math.sin(motif_phase)
-                        + 0.22 * math.sin(2 * motif_phase)
-                        + 0.07 * math.sin(3 * motif_phase)
+                        + 0.34 * math.sin(2 * motif_phase)
+                        + 0.16 * math.sin(3 * motif_phase)
+                        + 0.075 * math.sin(4 * motif_phase)
                     )
-                    value += motif_tone * motif_envelope * 0.13
+                    value += motif_tone * motif_envelope * 0.17 * chord_envelope
 
                 # A restrained repeating upper-note motif gives the sketch a musical pulse.
                 beat = t % 0.75
                 motif_index = int(t / 0.75) % 3
                 motif_frequency = root * chord[motif_index] * 2.0
-                pluck = math.exp(-beat * 5.0) * math.sin(2 * math.pi * motif_frequency * t)
+                pluck_phase = 2 * math.pi * motif_frequency * beat
+                pluck_tone = (
+                    math.sin(pluck_phase)
+                    + 0.43 * math.sin(2.0 * pluck_phase * 1.0008)
+                    + 0.20 * math.sin(3.0 * pluck_phase * 1.002)
+                    + 0.09 * math.sin(4.0 * pluck_phase * 1.004)
+                )
+                pluck = math.exp(-beat * (4.2 if "piano" in instruments else 2.8)) * pluck_tone
                 if "piano" in instruments:
-                    value += pluck * 0.16
+                    value += pluck * 0.18
                 elif not ambient:
-                    value += pluck * 0.055
+                    value += pluck * 0.075
 
                 # Orchestral sketches receive a quiet low accent at each chord change.
                 if not ambient:
