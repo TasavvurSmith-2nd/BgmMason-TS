@@ -80,6 +80,13 @@ class ProceduralBgmRenderer:
             root_semitones = (0, 5, 7, 3)
         else:
             root_semitones = (0, -5, -2, -7)
+        melody_scale = (
+            (0, 2, 4, 5, 7, 9, 11)
+            if mood_key in {"calm", "peaceful", "serene", "hopeful", "uplifting", "happy", "epic", "heroic", "adventure"}
+            else (0, 2, 3, 5, 7, 8, 10)
+        )
+        melody_pattern = (0, 2, 4, 2, 3, 5, 4, 2, 0, 2, 3, 1, 4, 3, 2, 0)
+        melody_step_seconds = 0.75
         chord_seconds = 4.0
         intensity = max(0.0, min(1.0, float(brief.intensity)))
         instruments = {item.lower() for item in brief.instrumentation} or {"strings"}
@@ -140,13 +147,8 @@ class ProceduralBgmRenderer:
 
                 # A short, scale-aware lead phrase creates a recognisable melody
                 # rather than a continuously repeated chord arpeggio.
-                if mood_key in {"calm", "peaceful", "serene", "hopeful", "uplifting", "happy", "epic", "heroic", "adventure"}:
-                    melody_scale = (0, 2, 4, 5, 7, 9, 11)
-                else:
-                    melody_scale = (0, 2, 3, 5, 7, 8, 10)
-                melody_pattern = (0, 2, 4, 2, 3, 5, 4, 2, 0, 2, 3, 1, 4, 3, 2, 0)
-                melody_step = int(t / 0.75)
-                melody_beat = t - melody_step * 0.75
+                melody_step = int(t / melody_step_seconds)
+                melody_beat = t - melody_step * melody_step_seconds
                 melody_degree = melody_pattern[melody_step % len(melody_pattern)]
                 melody_frequency = chord_root * 2.0 * (2.0 ** (melody_scale[melody_degree] / 12.0))
                 melody_phase = 2 * math.pi * melody_frequency * melody_beat
