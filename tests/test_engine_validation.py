@@ -42,18 +42,32 @@ class BgmEngineValidationTests(unittest.TestCase):
             validate_bgm_request(self.request, caps)
 
     def test_artifact_must_match_cue_and_duration(self):
-        artifact = BgmArtifact(Path("music.wav"), "different-cue", "bgm-demo",
-                               12000, 48000, self.review, self.provenance)
+        artifact = BgmArtifact(Path("music.wav"), "different-cue", "scene-1", 0, "suspense", "ambient", None,
+                               "bgm-demo", 12000, 48000, self.review, self.provenance)
         with self.assertRaisesRegex(ValueError, "cue_id"):
             validate_bgm_artifact(self.request, artifact, self.capabilities)
-        wrong_duration = BgmArtifact(Path("music.wav"), "cue-1", "bgm-demo",
-                                     11000, 48000, self.review, self.provenance)
+        wrong_duration = BgmArtifact(Path("music.wav"), "cue-1", "scene-1", 0, "suspense", "ambient", None,
+                                     "bgm-demo", 11000, 48000, self.review, self.provenance)
         with self.assertRaisesRegex(ValueError, "duration"):
             validate_bgm_artifact(self.request, wrong_duration, self.capabilities)
 
+    def test_artifact_must_match_scene_timeline_mood_style_and_theme(self):
+        wrong_start = BgmArtifact(
+            Path("music.wav"), "cue-1", "scene-1", 500, "suspense", "ambient",
+            None, "bgm-demo", 12000, 24000, self.review, self.provenance,
+        )
+        with self.assertRaisesRegex(ValueError, "scene/timeline/theme"):
+            validate_bgm_artifact(self.request, wrong_start, self.capabilities)
+        wrong_theme = BgmArtifact(
+            Path("music.wav"), "cue-1", "scene-1", 0, "suspense", "ambient",
+            "different-theme", "bgm-demo", 12000, 24000, self.review, self.provenance,
+        )
+        with self.assertRaisesRegex(ValueError, "scene/timeline/theme"):
+            validate_bgm_artifact(self.request, wrong_theme, self.capabilities)
+
     def test_valid_reviewed_artifact_passes(self):
-        artifact = BgmArtifact(Path("music.wav"), "cue-1", "bgm-demo",
-                               12000, 24000, self.review, self.provenance)
+        artifact = BgmArtifact(Path("music.wav"), "cue-1", "scene-1", 0, "suspense", "ambient", None,
+                               "bgm-demo", 12000, 24000, self.review, self.provenance)
         validate_bgm_request(self.request, self.capabilities)
         validate_bgm_artifact(self.request, artifact, self.capabilities)
 
