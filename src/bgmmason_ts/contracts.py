@@ -1,6 +1,7 @@
 """Director-approved instrumental briefs, listening reviews and library provenance."""
 from __future__ import annotations
 from dataclasses import dataclass
+from datetime import date
 import re
 from typing import Optional, Tuple
 
@@ -102,3 +103,11 @@ class AssetProvenance:
             )
             if any(value is None for value in required):
                 raise ValueError("approved external assets require complete source, creator, licence, date, attribution and restrictions provenance")
+            if not re.match(r"^https?://", self.source_url, flags=re.IGNORECASE):
+                raise ValueError("approved external source_url must be HTTP(S)")
+            if not re.match(r"^https?://", self.license_url, flags=re.IGNORECASE):
+                raise ValueError("approved external license_url must be HTTP(S)")
+            try:
+                date.fromisoformat(self.downloaded_on)
+            except ValueError as exc:
+                raise ValueError("downloaded_on must be an ISO date (YYYY-MM-DD)") from exc
