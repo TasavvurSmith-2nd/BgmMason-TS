@@ -36,6 +36,43 @@ class BgmHandoffTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_manifest(library, [placement], "request-1", 5000)
 
+    def test_reviewed_looping_cue_handoff_creates_exact_length_derivative(self):
+        import hashlib
+        import struct
+        import tempfile
+        import wave
+        from pathlib import Path
+        from src.bgmmason_ts.handoff import build_handoff_artifacts
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "music.wav"
+            with wave.open(str(source), "wb") as audio:
+                audio.setnchannels(2)
+                audio.setsampwidth(2)
+                audio.setframerate(24000)
+                audio.writeframes(struct.pack("<hh", 800, -800) * 72000)
+            digest = hashlib.sha256(source.read_bytes()).hexdigest()
+            provenance = AssetProvenance("music", "user_provided", "user upload", "permission")
+            review = InstrumentalReview("approved", "Listened and confirmed instrumental.",
+                                        False, False, False, False)
+            asset = BgmAsset("music", str(source), "Suspense pad", "suspense",
+                             "ambient", ("mystery",), 3000, provenance, True,
+                             review, sha256=digest)
+            library = BgmLibrary([asset])
+            brief = MusicBrief("cue-loop", "scene-1", 0, 5000,
+                               "suspense", "ambient", True, loop_intent=True)
+            placement = library.place(brief, 6000)
+            artifacts = build_handoff_artifacts(library, [placement],
+                                                  {"music": review}, root / "handoff")
+            self.assertEqual(len(artifacts), 1)
+            artifact = artifacts[0]
+            self.assertEqual(artifact.duration_ms, 5000)
+            self.assertTrue(artifact.review.status == "approved")
+            self.assertEqual(artifact.provenance.content_sha256,
+                             hashlib.sha256(artifact.path.read_bytes()).hexdigest())
+            with wave.open(str(artifact.path), "rb") as audio:
+                self.assertEqual(audio.getnframes(), 120000)
+
 
 if __name__ == "__main__":
     unittest.main()
