@@ -34,6 +34,7 @@ def approve_procedural_bgm_draft(
         content_sha256=draft.sha256,
     )
     return BgmArtifact(
-        draft.path, brief.cue_id, draft.engine_id, draft.duration_ms,
+        draft.path, brief.cue_id, brief.scene_id, brief.start_ms, brief.mood,
+        brief.style, brief.theme_id, draft.engine_id, draft.duration_ms,
         draft.sample_rate_hz, review, provenance,
     )
