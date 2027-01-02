@@ -73,6 +73,44 @@ class BgmHandoffTests(unittest.TestCase):
             with wave.open(str(artifact.path), "rb") as audio:
                 self.assertEqual(audio.getnframes(), 120000)
 
+    def test_handoff_resamples_non_24khz_source_to_mixer_contract(self):
+        import hashlib
+        import struct
+        import tempfile
+        import wave
+        from pathlib import Path
+        from unittest.mock import patch
+        from src.bgmmason_ts.handoff import build_handoff_artifacts
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "theme.wav"
+            with wave.open(str(source), "wb") as audio:
+                audio.setnchannels(2)
+                audio.setsampwidth(2)
+                audio.setframerate(48000)
+                audio.writeframes(struct.pack("<hh", 800, -800) * 48000)
+            digest = hashlib.sha256(source.read_bytes()).hexdigest()
+            review = InstrumentalReview("approved", "Instrumental.", False, False, False, False)
+            asset = BgmAsset("music", str(source), "Mystery", "mystery", "ambient", (),
+                             1000, AssetProvenance("music", "user_provided",
+                             "user upload", "permission"), True, review, sha256=digest)
+            library = BgmLibrary([asset])
+            placement = library.place(MusicBrief("cue", "scene", 0, 500, "mystery",
+                                      "ambient", True), 1000)
+            def fake_decode(src, dst, *, sample_rate_hz=24000, **kwargs):
+                self.assertEqual(sample_rate_hz, 24000)
+                with wave.open(str(dst), "wb") as audio:
+                    audio.setnchannels(2)
+                    audio.setsampwidth(2)
+                    audio.setframerate(sample_rate_hz)
+                    audio.writeframes(struct.pack("<hh", 800, -800) * 24000)
+            with patch("src.bgmmason_ts.handoff.decode_to_pcm16_wav", side_effect=fake_decode):
+                artifact = build_handoff_artifacts(library, [placement],
+                    {"music": review}, root / "handoff")[0]
+            with wave.open(str(artifact.path), "rb") as audio:
+                self.assertEqual(audio.getframerate(), 24000)
+                self.assertEqual(audio.getnframes(), 12000)
+
 
 if __name__ == "__main__":
     unittest.main()
