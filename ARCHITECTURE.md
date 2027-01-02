@@ -1,157 +1,114 @@
-# BgmMason-TS — Locked Original Architecture
+# BgmMason-TS — Library-First Architecture
 
-## Status and governing rules
+## Architecture status
 
-This document is synchronized with the locked scope in README. Candidate repositories and tools listed there are **REFERENCE ONLY**. Their code, models, weights, packages, APIs, adapters, and assets must not be integrated, depended on, forked, vendored, copied, or shipped.
+The approved Phase 1 direction is a curated instrumental music library plus brief-aware track selection and timeline assembly. Procedural music composition/generation is superseded and is not part of the target architecture.
 
-1. Study candidate methods only as inspiration for original design.
-2. Do not integrate any candidate or candidate-derived implementation.
-3. All audio rendering and inference must execute locally on CPU, including on GitHub Actions runners; no GPU requirement or hosted inference/API. Keep it lightweight, reproducible, Android-phone compatible and GitHub Actions-friendly.
-4. Raise material blockers and decisions to the user; do not silently change locked requirements.
-5. Report evidence-based progress per repository and overall. Percentages represent verified milestones, not time estimates.
+Implementation migration has not yet been completed. Existing procedural code and tests remain temporarily as legacy material until replacement contracts and tests are in place. Their presence or passing results must not be represented as proof that the library-first design is implemented.
 
-The current phase-1-foundation implementation includes an original standard-library CPU procedural instrumental renderer, a PCM16 WAV technical-QC inspector, and a concrete ProceduralBgmEngineAdapter that validates BgmRequest values before producing BgmDraft output. GitHub Actions verifies generated WAVs and technical checks; this does not establish finished cinematic music or human listening approval.
+## Governing boundaries
 
-## Purpose and ownership
+- HATS / Director owns story/scene decisions, approved MusicBriefs and the authoritative timeline.
+- BgmMason owns selected-track ingestion, catalogue, licence/provenance records, music-brief matching, timeline placement and BGM handoff.
+- SpeechMason owns final audio mixing, dialogue-aware ducking and master export.
+- SfxMason owns sound effects.
+- Instrumental background music only: no lyrics, vocals, singing, speech, dialogue or SFX.
+- No procedural composition, AI music generation or hosted music-generation service in the approved Phase 1 target.
+- The user personally auditions and selects tracks; do not bulk-import every track from an approved source.
+- Keep runtime lightweight, local/CPU and Android-practical. Do not store audio assets or model weights in StorageMason-TS.
 
-BgmMason generates **instrumental background music only** from Director-approved scene/music briefs. It owns music cue planning, themes/motifs, generation or approved asset acquisition, music-specific QC, stems, and provenance manifests.
+## Approved candidate sources
 
-- HyperAutomation-TS / Director owns story decisions, scene/music brief approval, and authoritative timeline.
-- BgmMason owns instrumental music generation/acquisition, arrangement, transitions, cue QC, and music export.
-- SpeechMason owns final mixing, dialogue-aware ducking, and master export.
-- SfxMason owns SFX/Foley/ambience.
+The user may personally select tracks from:
 
-BgmMason must not generate dialogue, narration, lyrics, singing, vocals, or sound effects.
+1. Free Music Archive (FMA)
+2. Kaino
+3. Ondrosik
 
-## Hard output boundary
+These are candidate sources, not blanket licence approvals. Verify the exact licence and terms for every selected track before admission. Preserve original source URL, creator, exact licence name/version and URL, acquisition date, attribution/notices and use restrictions. Do not assume all tracks on a platform share one licence. Reject unclear, incompatible or non-commercial-only terms unless the user explicitly approves a documented exception. Do not call royalty-free copyright-free.
 
-Every exported cue must be instrumental. Reject or flag any output containing lyrics, singing, vocals, speech, or embedded SFX. A music model's general ability to generate audio does not make every output suitable for this repository.
+The user-selected tracks are the primary collection. Do not autonomously bulk-download/import all tracks from these sites.
 
-A simple oscillator-pad renderer is not finished cinematic BGM. Production music must demonstrate intentional musical structure, arrangement, instrumentation, mood fit, transitions, and a listenable result. Lightweight synthesis may be useful for tests, sketches, or suitable textures, but must not be misrepresented as a complete cinematic score.
-
-## Original cue-to-music pipeline
+## Target pipeline
 
 ```text
 Director-approved MusicBrief + authoritative timeline
         |
         v
-Brief / Approval Validator
+Brief / approval contract validation
         |
         v
-Mood, Style and Instrumentation Interpreter
+Curated catalogue query and track suitability ranking
         |
         v
-Theme Registry + Motif Planner
+Selected instrumental track(s)
         |
         v
-Composition / Arrangement Planner
-  |-- structure, harmony, rhythm, motif
-  |-- instrumentation and role layers
-  |-- intensity and tempo curve
-  |-- duration, transition and loop intent
+Timeline fit + optional non-destructive processing
         |
         v
-Generation / Acquisition Planner
-  |-- original AI instrumental-generation route where approved
-  |-- original symbolic / procedural route where appropriate
-  |-- approved external instrumental asset acquisition where appropriate
+Instrumental-content check + technical QC + listening review
         |
         v
-Instrumental / Rights Validation
+Versioned provenance manifest + BGM cue handoff
         |
         v
-Arrangement, Timeline Fit + Stem Preparation
-        |
-        v
-Music QC + Human Listening Review
-        |
-        v
-Cue / Stem Export + Provenance Manifest
-        |
-        v
-SpeechMason handoff
+SpeechMason final mix and dialogue-aware ducking
 ```
 
-## Original module boundaries
+## Target module responsibilities
 
-| Module | Responsibility | Initial design |
-|---|---|---|
-| `music_brief` | Validate approved mood, style, duration, constraints, and timeline. | Versioned JSON-compatible contract. |
-| `mood_mapper` | Translate dramatic intent into musical parameters. | Project-owned rules for harmony tension, register, density, tempo, and dynamics. |
-| `style_registry` | Store project-owned style and instrumentation profiles. | Declarative metadata, independent of candidate assets. |
-| `theme_registry` | Track character/location/story theme IDs and revisions. | Versioned theme identity. |
-| `motif_planner` | Create and transform motifs while preserving traceability. | Original symbolic representation. |
-| `composition_planner` | Plan structure, harmony, rhythm, phrases, and intensity. | Deterministic planning contracts. |
-| `generation_router` | Select a suitable approved music-generation/acquisition route. | Replaceable internal boundary; no candidate adapter. |
-| `instrumental_guard` | Enforce instrumental-only output. | Metadata checks plus audio review/classification evidence; uncertain cases require human review. |
-| `asset_acquisition` | Generate or obtain approved instrumental assets when required. | Repo-owned acquisition path with rights/provenance validation. |
-| `arrangement_editor` | Fit, vary, extend, or shorten cues without destructive arbitrary cropping. | Phrase-aware operations and timeline constraints. |
-| `transition_engine` | Create intentional endings, scene transitions, and loops. | Phrase/harmony-aware checks. |
-| `stem_builder` | Prepare independently controllable music roles where available. | Role metadata and stem validation. |
-| `music_qc` | Check duration, clipping, silence, seams, format, and instrumental status. | Deterministic checks plus listening-review state. |
-| `music_export` | Export cue/stems, timeline, and provenance manifest. | Documented PCM WAV and versioned JSON. |
+| Module | Responsibility |
+|---|---|
+| Music brief contract | Validate approved cue/scene, mood, style, intensity, duration, exclusions and timeline. |
+| Track ingestion | Inspect user-provided selected tracks, validate decodability and register eligible tracks. |
+| Licence gate | Require exact per-track rights/provenance evidence before catalogue admission. |
+| Catalogue/index | Store stable track IDs, creator, mood/style/instrumentation tags, format metadata, hash and review state. |
+| Track selector | Rank existing tracks against the approved brief; return no-match/review-needed rather than inventing a score. |
+| Instrumental guard | Verify no vocals, lyrics, speech or embedded SFX; uncertain tracks require human review. |
+| Timeline resolver | Place selected music against the authoritative timeline with exact start/end/duration constraints. |
+| Arrangement/fit | Support non-destructive trim, fade, gain, transition and permitted loop operations; preserve source identity. Do not promise stems if source track does not contain them. |
+| Music QC | Check integrity, duration, format, clipping, silence, abrupt cuts, loop seams, speech-masking risk and musical suitability. |
+| Manifest/handoff | Export cue/scene/timing, selected track ID, processing, hashes, provenance, licence, instrumental check and review status. |
 
-## MusicBrief and cue contracts
+## Track catalogue record
 
-A Director-approved MusicBrief should retain:
-- cue and scene IDs plus approval evidence;
-- authoritative start/end or duration constraints;
-- mood, style, intensity, and dramatic progression;
-- instrumentation and exclusions;
-- tempo/rhythm intent where specified;
-- theme/motif references and allowed transformations;
-- transition, loop, and ending intent;
-- any instrumental-only restrictions (always enforced regardless of brief).
+Every admitted track should have a stable ID and, where available:
 
-A cue result records generation/acquisition route, renderer/model/build identifier where applicable, configuration hash, theme/motif references, measured duration, output hashes, sample properties, stem roles, rights/provenance evidence, instrumental-validation result, technical QC, listening-review state, and warnings.
+- Title, composer/creator, mood, genre/style, instrumentation and scene tags.
+- Original filename, format, sample rate, channel count and duration.
+- Tempo/BPM and key only when reliably supplied or measured; never invent metadata.
+- Original source platform and URL, acquisition date and exact licence name/version and URL.
+- Attribution/notice requirements and use restrictions.
+- SHA-256 hash, catalogue/schema version, technical QC and instrumental/listening-review status.
+- Suitability notes for moods such as suspense, mystery, emotional, calm or transitions.
 
-## Generation, acquisition, and resource policy
+Original tracks remain immutable. Any trim, conversion, fades, gain changes, looping or other processing creates a separately identified derived asset linked to the original track ID and hash.
 
-BgmMason owns its own asset acquisition mechanism. It may generate instrumental assets through its supported, independently implemented AI route(s) and/or download required assets from approved external sources. No candidate model/API/package is integrated by virtue of being listed in README.
+## Instrumental and quality gates
 
-Every acquired or generated asset must record source, creator/provider where applicable, license/permission, attribution requirements, intended-use limits, and integrity hash. Reject assets whose rights or permitted use cannot be established.
+- Verify instrumental-only content by listening or a suitable evidence-backed check; filename and platform tags are not proof.
+- Reject or flag lyrics, singing, vocals, speech and embedded SFX.
+- Review mood fit, musical quality, duration, transitions, abrupt cuts, clipping, silence, unwanted artefacts, loop seams where looping is permitted, and risk of masking dialogue.
+- A successful download or technical QC pass is not production approval.
 
-Do not store audio assets or model weights in StorageMason-TS. Use temporary, size-bounded caches and clean them after packaging or failed runs. Do not make large model-weight downloads part of ordinary CI.
+## Processing and resource policy
 
-Prefer CPU-first and bounded-memory processing. If a proposed generation route cannot run on the available Android/GitHub environment, quantify the resource limitation and bring the tradeoff to the user before changing the architecture.
+- Preserve original source tracks and provenance; do not destructively edit originals.
+- Use bounded temporary caching, hash verification and safe cleanup.
+- Do not store audio assets or model weights in StorageMason-TS.
+- Do not bundle or redistribute raw third-party music as a standalone stock pack.
+- Ordinary CI must not bulk-download music. Use small deterministic test fixtures or user-approved test assets with clear rights.
+- External acquisition is an explicit user-selected ingestion operation, not a hidden network dependency during ordinary tests.
 
-## Audio handoff and SpeechMason boundary
+## Migration and acceptance gates
 
-- Export instrumental-only cues and role stems where the chosen route supports them.
-- Preserve cue IDs, scene references, timeline placement, duration, transition/loop metadata, and provenance.
-- SpeechMason performs final dialogue-aware ducking, final mix, master QC, and master export.
-- BgmMason must not independently modify dialogue or SFX stems.
+1. Preserve and inspect MusicBrief/timeline contracts, cue identity, QC, manifest, cache integrity and approval foundations.
+2. Replace generation-oriented request/adapter boundaries with selected-track ingestion and catalogue/selection contracts.
+3. Add per-track licence/provenance validation and immutable source registration.
+4. Add deterministic brief-to-track selection and sample-accurate timeline fit.
+5. Adapt instrumental verification, processing, QC, manifest and SpeechMason handoff to selected tracks.
+6. Replace generation-specific tests and preview workflow steps with library-focused tests and safe fixtures.
+7. Verify real user-selected tracks, rights records, mood matching, instrumental content and listening approval before production readiness.
 
-## Build order
-
-1. Lock MusicBrief, approval, timeline, cue, stem, and manifest contracts.
-2. Implement deterministic timeline/duration handling and theme/motif identity contracts.
-3. Implement mood/style/instrumentation and composition planning.
-4. Design and evaluate original instrumental-generation routes; raise material resource/quality tradeoffs before selecting one.
-5. Implement approved generation/acquisition and instrumental-only validation.
-6. Add arrangement, transitions, loops, stem export, and bounded-memory processing.
-7. Add rights/provenance checks, music QC, manifests, and SpeechMason handoff.
-8. Conduct human listening review for musicality, mood fit, transitions, and absence of vocals/SFX.
-
-## Acceptance gates
-
-- Only Director-approved music briefs render or acquire music.
-- All output is instrumental: no lyrics, singing, vocals, speech, or SFX.
-- Cue timing and duration meet approved constraints or return explicit warnings.
-- Musical structure, arrangement, motif continuity, and transitions are intentional.
-- Simple pads/tones are not labelled as finished cinematic BGM.
-- Every external asset has verifiable rights/provenance evidence.
-- No audio assets or model weights are stored in StorageMason-TS.
-- Temporary cache cleanup is tested.
-- CPU CI verifies contracts, deterministic planning, timeline math, export, and manifests.
-- Production musical quality requires human listening approval.
-
-
-## Verified implementation status — 2027-01-02
-
-- ProceduralBgmEngineAdapter (alias: ProceduralBgmAdapter) validates Director-approved BgmRequest contracts, supported style/instrumentation, duration, WAV-only output and the fixed 24 kHz sample rate before rendering.
-- The adapter returns an unapproved BgmDraft. Only an explicit approved InstrumentalReview can create a final BgmArtifact; the approval helper verifies the audio hash after QC.
-- The original CPU renderer creates deterministic ambient/orchestral instrumental sketches using layered harmonic string/piano-like timbres, mood-specific four-chord progressions, a scale-aware melodic phrase and reusable theme seeds. Strings and piano lead timbres are independently selected and tested; unsupported loops and instrumentation are rejected.
-- Latest verified CPU workflow run #53296548149 (run #116) passed 53 tests, generated a 12-second WAV preview and manifest, uploaded the review artifact, and cleaned the local audio cache. Hoisting mood/phrase planning outside the sample loop preserved deterministic output.
-- This remains an arrangement sketch, not finished cinematic music. Musicality, mood fit, transitions and instrumental-only content require human listening review.
-- Cache integrity, provenance, size limits, expiry and safe cleanup remain covered by CI. Audio assets and model weights are not stored in StorageMason-TS or ResourceMason-TS.
+Production readiness requires an approved brief; suitable existing instrumental track; verified licence/provenance; correct cue/scene/timeline identity and duration; valid output/hash; instrumental-only check; QC pass; human listening approval; and compatible SpeechMason handoff.
