@@ -25,7 +25,7 @@ class BgmLibraryPipelineTests(unittest.TestCase):
                 audio.writeframes(struct.pack("<hh", 900, -900) * 24000)
             original_bytes = original.read_bytes()
             archive = root / "bgm.zip"
-            with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as bundle:
+            with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_STORED) as bundle:
                 bundle.write(original, "selected/suspense.wav")
                 bundle.writestr("notes.txt", "selected instrumental track")
             staged_root = root / "staged"
