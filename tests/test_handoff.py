@@ -111,6 +111,32 @@ class BgmHandoffTests(unittest.TestCase):
                 self.assertEqual(audio.getframerate(), 24000)
                 self.assertEqual(audio.getnframes(), 12000)
 
+    def test_handoff_rejects_pending_instrumental_review(self):
+        import tempfile
+        import wave
+        from pathlib import Path
+        from src.bgmmason_ts.handoff import build_handoff_artifacts
+        from src.bgmmason_ts.library import BgmPlacement
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "music.wav"
+            with wave.open(str(source), "wb") as audio:
+                audio.setnchannels(2)
+                audio.setsampwidth(2)
+                audio.setframerate(24000)
+                audio.writeframes(bytes([0x20, 0x00, 0x20, 0x00]) * 24000)
+            pending = InstrumentalReview("pending")
+            asset = BgmAsset("music", str(source), "Mystery", "mystery",
+                             "ambient", (), 1000,
+                             AssetProvenance("music", "user_provided",
+                             "user upload", "permission"), True, pending)
+            library = BgmLibrary([asset])
+            placement = BgmPlacement("cue", "scene", "music", 0, 500,
+                                     False, None, True)
+            with self.assertRaisesRegex(ValueError, "approved instrumental review"):
+                build_handoff_artifacts(library, [placement],
+                    {"music": pending}, root / "handoff")
+
 
 if __name__ == "__main__":
     unittest.main()
