@@ -62,6 +62,21 @@ class BgmLibraryTests(unittest.TestCase):
             target.write_bytes(b"sample")
             self.assertEqual(len(file_sha256(target)), 64)
 
+    def test_source_path_must_stay_inside_library_root(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "library"
+            root.mkdir()
+            outside = Path(directory) / "outside.wav"
+            outside.write_bytes(b"source")
+            item = asset()
+            from src.bgmmason_ts.library import verify_asset_file
+            item = BgmAsset(item.asset_id, "../outside.wav", item.title, item.mood,
+                            item.style, item.tags, item.duration_ms, item.provenance,
+                            item.rights_verified, item.instrumental_review,
+                            item.instrumentation, item.theme_id)
+            with self.assertRaises(ValueError):
+                verify_asset_file(item, root)
+
 
 if __name__ == "__main__":
     unittest.main()
