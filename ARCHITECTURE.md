@@ -4,7 +4,7 @@
 
 The approved Phase 1 direction is a curated instrumental music library plus brief-aware track selection and timeline assembly. Procedural music composition/generation is superseded and is not part of the target architecture.
 
-Implementation migration has not yet been completed. Existing procedural code and tests remain temporarily as legacy material until replacement contracts and tests are in place. Their presence or passing results must not be represented as proof that the library-first design is implemented.
+The procedural renderer, generation adapters, generation-only tests and preview utilities have been retired from phase-1-foundation. The approved-brief contract, provenance model, initial catalogue/matcher, timeline placement and versioned handoff manifest are now implemented with deterministic unit tests. Real-track ingestion/decoding, derived-copy processing, full QC gating and production handoff verification remain pending.
 
 ## Governing boundaries
 
