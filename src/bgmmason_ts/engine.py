@@ -63,6 +63,8 @@ class BgmArtifact:
             raise ValueError("approved instrumental artifact must pass all content checks")
         if not self.provenance.source.strip() or not self.provenance.license_or_permission.strip():
             raise ValueError("BGM artifact provenance and rights evidence are required")
+        if not self.provenance.content_sha256:
+            raise ValueError("BGM artifact output SHA-256 is required in provenance")
 
 
 @runtime_checkable
