@@ -45,6 +45,9 @@ def write_bgm_manifest(brief: MusicBrief, draft: BgmDraft, output_path: Path) ->
             "total_samples": draft.qc.total_samples,
         },
         "provenance": {
+            "asset_id": f"bgm-{brief.cue_id}-{draft.sha256[:12]}",
+            "content_sha256": draft.sha256,
+            "source_repository": "BgmMason-TS",
             "acquisition_route": "procedural",
             "source": "original BgmMason-TS CPU procedural renderer",
             "license_or_permission": "original generated instrumental audio; no third-party sample or model assets used",
