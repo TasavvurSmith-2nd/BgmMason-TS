@@ -49,7 +49,7 @@ class ProceduralBgmAdapterTests(unittest.TestCase):
             wrong_style = MusicBrief(
                 "bad-style", "scene", 0, 1000, "epic", "cinematic", True
             )
-            with self.assertRaisesRegex(ValueError, "unsupported music style"):
+            with self.assertRaisesRegex(ValueError, "engine does not support music style"):
                 adapter.generate_draft(BgmRequest(wrong_style), Path(directory) / "style.wav")
             looping = MusicBrief(
                 "loop", "scene", 0, 1000, "calm", "ambient", True, loop_intent=True
