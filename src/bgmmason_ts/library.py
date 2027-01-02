@@ -1,7 +1,7 @@
 """Curated instrumental catalogue and deterministic Director-brief matching."""
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 import hashlib
 import json
 from pathlib import Path
@@ -37,8 +37,6 @@ class BgmAsset:
             raise ValueError("asset and provenance IDs must match")
         if self.rights_verified is not True:
             raise ValueError("unverified rights cannot enter the selectable catalogue")
-        if self.instrumental_review.status == "rejected":
-            raise ValueError("rejected music cannot enter the selectable catalogue")
         if not isinstance(self.tags, tuple) or any(not isinstance(x, str) or not x.strip() for x in self.tags):
             raise ValueError("tags must be a tuple of non-empty strings")
         if not isinstance(self.instrumentation, tuple) or any(not isinstance(x, str) or not x.strip() for x in self.instrumentation):
@@ -75,6 +73,16 @@ class BgmLibrary:
         if asset.asset_id in self._assets:
             raise ValueError(f"duplicate asset_id: {asset.asset_id}")
         self._assets[asset.asset_id] = asset
+
+    def record_review(self, asset_id: str, review: InstrumentalReview) -> BgmAsset:
+        """Persist human instrumental-content review evidence for one library track."""
+        if asset_id not in self._assets:
+            raise KeyError(f"unknown BGM asset: {asset_id}")
+        if not isinstance(review, InstrumentalReview):
+            raise TypeError("review must be an InstrumentalReview")
+        updated = replace(self._assets[asset_id], instrumental_review=review)
+        self._assets[asset_id] = updated
+        return updated
 
     def find_matches(self, brief: MusicBrief) -> tuple[BgmAsset, ...]:
         terms = _terms(brief.mood, brief.style, *brief.instrumentation, brief.theme_id)
