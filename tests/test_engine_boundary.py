@@ -23,13 +23,13 @@ class BgmBoundaryTests(unittest.TestCase):
         review = InstrumentalReview("approved", "listening checked",
                                     False, False, False, False)
         provenance = AssetProvenance("asset1", "procedural", "cpu renderer", "original", content_sha256="0" * 64)
-        artifact = BgmArtifact(Path("cue.wav"), "c1", "demo", 10000, 48000, review, provenance)
+        artifact = BgmArtifact(Path("cue.wav"), "c1", "s1", 0, "suspense", "ambient", None, "demo", 10000, 48000, review, provenance)
         self.assertEqual(artifact.review.status, "approved")
 
     def test_artifact_rejects_pending_review(self):
         with self.assertRaises(ValueError):
             provenance = AssetProvenance("asset1", "procedural", "cpu renderer", "original", content_sha256="0" * 64)
-            BgmArtifact(Path("cue.wav"), "c1", "demo", 10000, 48000,
+            BgmArtifact(Path("cue.wav"), "c1", "s1", 0, "suspense", "ambient", None, "demo", 10000, 48000,
                         InstrumentalReview("pending"), provenance)
 
 
