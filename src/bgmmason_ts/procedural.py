@@ -68,7 +68,7 @@ class ProceduralBgmRenderer:
         intensity = max(0.0, min(1.0, float(brief.intensity)))
         instruments = {item.lower() for item in brief.instrumentation} or {"strings"}
         ambient = brief.style == "ambient"
-        attack = 1.8 if ambient else 0.7
+        attack = min(1.8 if ambient else 0.7, max(0.05, duration_seconds * 0.15))
         duration_seconds = brief.duration_ms / 1000.0
 
         with wave.open(str(output_path), "wb") as wav:
@@ -82,7 +82,7 @@ class ProceduralBgmRenderer:
                 chord = chord_ratios[chord_index]
                 chord_phase = (t % chord_seconds) / chord_seconds
                 fade_in = min(1.0, t / attack)
-                fade_out = min(1.0, max(0.0, (duration_seconds - t) / 1.5))
+                fade_out = min(1.0, max(0.0, (duration_seconds - t) / min(1.5, max(0.05, duration_seconds * 0.15))))
                 slow_motion = 0.96 + 0.04 * math.sin(2 * math.pi * 0.09 * t)
                 vibrato = 1.0 + 0.0025 * math.sin(2 * math.pi * 0.23 * t)
                 value = 0.0
