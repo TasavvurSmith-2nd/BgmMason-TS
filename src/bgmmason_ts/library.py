@@ -105,18 +105,13 @@ class BgmLibrary:
         for asset in self._assets.values():
             if not asset.rights_verified or asset.instrumental_review.status != "approved":
                 continue
-            asset_terms = _terms(asset.title, asset.mood, asset.style, *asset.tags,
-                                 *asset.instrumentation, asset.theme_id)
-            overlap = len(terms & asset_terms)
-            mood_match = int(_norm(brief.mood) == _norm(asset.mood))
-            style_match = int(_norm(brief.style) == _norm(asset.style))
-            theme_match = int(bool(brief.theme_id and asset.theme_id and brief.theme_id == asset.theme_id))
-            score = mood_match * 5 + style_match * 3 + theme_match * 4 + overlap
+            score = _bgm_match_score(brief, asset)
             if score:
                 ranked.append((-score, asset.asset_id, asset))
         return tuple(item[2] for item in sorted(ranked))
 
-    def place(self, brief: MusicBrief, timeline_duration_ms: int, *, asset_id: str | None = None) -> BgmPlacement:
+    def place(self, brief: MusicBrief, timeline_duration_ms: int, *, asset_id: str | None = None,
+              previous_asset_ids: Sequence[str] = ()) -> BgmPlacement:
         if timeline_duration_ms <= 0 or brief.start_ms + brief.duration_ms > timeline_duration_ms:
             raise ValueError("music brief falls outside a positive authoritative timeline")
         matches = self.find_matches(brief)
@@ -124,11 +119,33 @@ class BgmLibrary:
             matches = tuple(item for item in matches if item.asset_id == asset_id)
         if not matches:
             raise LookupError(f"no approved instrumental track matches cue {brief.cue_id}")
-        asset = matches[0]
+        if asset_id is not None:
+            asset = matches[0]
+        else:
+            previous = set(previous_asset_ids)
+            fresh = tuple(item for item in matches if item.asset_id not in previous)
+            if fresh:
+                matches = fresh
+            best_score = _bgm_match_score(brief, matches[0])
+            top = tuple(item for item in matches if _bgm_match_score(brief, item) == best_score)
+            seed = f"{brief.scene_id}:{brief.cue_id}:{brief.start_ms}".encode("utf-8")
+            index = int.from_bytes(hashlib.sha256(seed).digest()[:8], "big") % len(top)
+            asset = top[index]
         if asset.duration_ms < brief.duration_ms and not brief.loop_intent:
             raise ValueError("selected track is shorter than the cue and looping was not approved")
         return BgmPlacement(brief.cue_id, brief.scene_id, asset.asset_id, brief.start_ms,
                             brief.duration_ms, brief.loop_intent, asset.sha256, False)
+
+
+def _bgm_match_score(brief: MusicBrief, asset: BgmAsset) -> int:
+    terms = _terms(brief.mood, brief.style, *brief.instrumentation, brief.theme_id)
+    asset_terms = _terms(asset.title, asset.mood, asset.style, *asset.tags,
+                         *asset.instrumentation, asset.theme_id)
+    overlap = len(terms & asset_terms)
+    mood_match = int(_norm(brief.mood) == _norm(asset.mood))
+    style_match = int(_norm(brief.style) == _norm(asset.style))
+    theme_match = int(bool(brief.theme_id and asset.theme_id and brief.theme_id == asset.theme_id))
+    return mood_match * 5 + style_match * 3 + theme_match * 4 + overlap
 
 
 def file_sha256(path: Path) -> str:
