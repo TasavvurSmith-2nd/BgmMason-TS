@@ -104,6 +104,23 @@ class ProceduralBgmRenderer:
                 bass_envelope = min(1.0, t * 3.0)
                 value += math.sin(2 * math.pi * (root * 0.5) * t) * 0.12 * bass_envelope
 
+                # A restrained, clearly pitched upper string motif prevents the pad
+                # from collapsing into a static drone. Each note has its own attack/decay.
+                if "strings" in instruments:
+                    motif_step = int(t / 0.8)
+                    motif_beat = t - motif_step * 0.8
+                    motif_degree = (0, 1, 2, 1)[motif_step % 4]
+                    motif_ratio = chord[motif_degree]
+                    motif_frequency = root * motif_ratio * 2.0
+                    motif_envelope = math.exp(-motif_beat * 2.4)
+                    motif_phase = 2 * math.pi * motif_frequency * motif_beat
+                    motif_tone = (
+                        math.sin(motif_phase)
+                        + 0.22 * math.sin(2 * motif_phase)
+                        + 0.07 * math.sin(3 * motif_phase)
+                    )
+                    value += motif_tone * motif_envelope * 0.13
+
                 # A restrained repeating upper-note motif gives the sketch a musical pulse.
                 beat = t % 0.75
                 motif_index = int(t / 0.75) % 3
