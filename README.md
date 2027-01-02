@@ -22,7 +22,7 @@ BgmMason-TS generates story-aware **instrumental background music only**. HyperA
 - Each repository owns its own asset acquisition mechanism. Do not store audio assets or model weights in StorageMason-TS; use temporary caching/cleanup and rights/provenance checks.
 
 ## Generation architecture
-Approved MusicBrief → validation/timeline resolution → mood/style interpretation → theme and motif planning → composition/arrangement planning → original instrumental generation/rendering → duration/transition editing → instrumental and technical QC → export and manifest handoff.
+Approved MusicBrief → BgmRequest validation → ProceduralBgmEngineAdapter → original CPU instrumental renderer → PCM16 WAV sketch + technical QC → instrumental listening-review gate → approved artifact and manifest handoff.
 
 Core responsibilities: music brief validation, mood/style registry, theme/motif planning, composition and phrase structure, tempo/intensity curves, instrumentation, original music generation, arrangement/transitions, duration/loop handling, QC and export.
 
@@ -42,7 +42,7 @@ Preserve and study VIBE and all other candidates already listed in repository re
 Review instrumental-only compliance by listening; prompt text or model descriptions are not proof. Check mood fit, musical quality, duration, transitions, loop seams, clipping, silence, artifacts and manifest integrity. Preserve exact licenses, notices, attribution and generation provenance. A successful render is not production approval.
 
 ## Verified repository status
-The phase-1-foundation branch contains approved MusicBrief/instrumental-review contracts, an original standard-library CPU procedural renderer for deterministic ambient/orchestral instrumental WAV sketches, and a PCM16 WAV technical-QC inspector (duration, sample rate, peak, clipping, silence, frame count and SHA-256). GitHub Actions verifies actual generated WAV frames and QC behaviour. The renderer is deliberately a simple arrangement sketch, not finished cinematic BGM; human listening review remains mandatory. The current procedural sketch renderer explicitly rejects loop-intent and unsupported-instrumentation requests rather than silently ignoring them. Production-grade music generation is not yet approved. Each successful Actions run also uploads a short WAV sketch and versioned JSON manifest as a one-day review artifact; temporary runner files are not committed or stored in ResourceMason-TS.
+The phase-1-foundation branch contains approved MusicBrief/instrumental-review contracts, an original standard-library CPU renderer, PCM16 WAV technical QC, and a concrete `ProceduralBgmEngineAdapter` that validates `BgmRequest` values before producing a `BgmDraft`. The renderer now uses layered harmonic string/piano-like tones, articulated upper motifs, chord movement and controlled envelopes rather than a bare oscillator pad. The latest 12-second ambient strings preview is mono PCM16 at 24 kHz with technical QC passing (RMS −25.04 dBFS, no clipped samples; Actions run #7 on 2027-01-02). Loop intent and unsupported instrumentation are explicitly rejected. This remains an arrangement sketch, not finished cinematic music; instrumental/naturalness listening review is pending, and only an approved review can create a final `BgmArtifact`. Temporary preview WAVs and manifests are retained only as one-day Actions artifacts, not in ResourceMason-TS or StorageMason-TS.
 
 **Phase 1 music policy: instrumental BGM only.**
 
