@@ -29,6 +29,12 @@ class BgmHandoffArtifact:
     provenance: AssetProvenance
     review: InstrumentalReview
     source_asset_sha256: str
+    trim_start_ms: int
+    trim_end_ms: int | None
+    fade_in_ms: int
+    fade_out_ms: int
+    gain_db: float
+    looped: bool
 
 
 def _pcm16_source(source: Path, output_dir: Path, stem: str) -> Path:
@@ -93,7 +99,8 @@ def build_handoff_artifacts(
             if trim_start_ms + placement.duration_ms > source_duration and not placement.loop_required:
                 raise ValueError("BGM cue exceeds source duration without approved loop intent")
             derived_path = destination / f"{safe}-{source_hash[:10]}-handoff.wav"
-            if placement.loop_required and trim_start_ms + placement.duration_ms > source_duration:
+            looped = placement.loop_required and trim_start_ms + placement.duration_ms > source_duration
+            if looped:
                 derived = process_pcm16_wav(
                     decoded, derived_path, trim_start_ms=trim_start_ms,
                     fade_in_ms=fade_in_ms, fade_out_ms=fade_out_ms,
@@ -116,7 +123,10 @@ def build_handoff_artifacts(
         provenance = replace(asset.provenance, content_sha256=derived.output_sha256)
         artifacts.append(BgmHandoffArtifact(
             derived_path, placement.cue_id, placement.scene_id, placement.start_ms,
-            placement.duration_ms, "BgmMason-TS-library-v1", provenance, review, source_hash
+            placement.duration_ms, "BgmMason-TS-library-v1", provenance, review, source_hash,
+            trim_start_ms,
+            None if looped else trim_start_ms + placement.duration_ms,
+            fade_in_ms, fade_out_ms, float(gain_db), looped,
         ))
     return tuple(artifacts)
 
