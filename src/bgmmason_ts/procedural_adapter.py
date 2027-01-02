@@ -53,3 +53,7 @@ class ProceduralBgmAdapter:
         if draft.duration_ms != request.brief.duration_ms:
             raise RuntimeError("BGM renderer duration does not match the approved cue")
         return draft
+
+
+# Explicit architecture-facing adapter name.
+ProceduralBgmEngineAdapter = ProceduralBgmAdapter
