@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol, runtime_checkable
 
-from .contracts import InstrumentalReview, MusicBrief
+from .contracts import AssetProvenance, InstrumentalReview, MusicBrief
 
 
 @dataclass(frozen=True)
@@ -46,6 +46,7 @@ class BgmArtifact:
     duration_ms: int
     sample_rate_hz: int
     review: InstrumentalReview
+    provenance: AssetProvenance
 
     def __post_init__(self) -> None:
         if not self.cue_id or not self.engine_id or not self.path.name:
@@ -60,6 +61,8 @@ class BgmArtifact:
         )
         if any(value is not False for value in checks):
             raise ValueError("approved instrumental artifact must pass all content checks")
+        if not self.provenance.source.strip() or not self.provenance.license_or_permission.strip():
+            raise ValueError("BGM artifact provenance and rights evidence are required")
 
 
 @runtime_checkable
@@ -89,7 +92,7 @@ def validate_bgm_request(request: BgmRequest, capabilities: BgmCapabilities) -> 
 
 def validate_bgm_artifact(request: BgmRequest, artifact: BgmArtifact,
                           capabilities: BgmCapabilities) -> None:
-    """Bind reviewed instrumental audio to its approved cue and duration."""
+    """Bind reviewed instrumental audio to its approved cue, duration and provenance."""
     if artifact.engine_id != capabilities.engine_id:
         raise ValueError("artifact engine_id does not match selected engine")
     if artifact.cue_id != request.brief.cue_id:
@@ -100,3 +103,5 @@ def validate_bgm_artifact(request: BgmRequest, artifact: BgmArtifact,
         raise ValueError("artifact sample rate does not match request")
     if not capabilities.instrumental_only_guarantee:
         raise ValueError("selected engine lacks instrumental-only guarantee")
+    if not artifact.provenance.content_sha256:
+        raise ValueError("BGM artifact output hash is required in provenance")
