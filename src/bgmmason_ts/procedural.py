@@ -138,43 +138,36 @@ class ProceduralBgmRenderer:
                 bass_envelope = min(1.0, t * 3.0)
                 value += math.sin(2 * math.pi * (chord_root * 0.5) * t) * 0.12 * bass_envelope
 
-                # A restrained, clearly pitched upper string motif prevents the pad
-                # from collapsing into a static drone. Each note has its own attack/decay.
-                if "strings" in instruments:
-                    motif_step = int(t / 0.8)
-                    motif_beat = t - motif_step * 0.8
-                    # Re-voice the motif against the active chord so its contour
-                    # develops with the harmony instead of looping as a fixed arpeggio.
-                    motif_degree = (0, 1, 2, 1)[(motif_step + chord_index) % 4]
-                    motif_ratio = chord[motif_degree]
-                    motif_frequency = chord_root * motif_ratio * 2.0
-                    motif_envelope = math.exp(-motif_beat * 2.4)
-                    motif_phase = 2 * math.pi * motif_frequency * motif_beat
-                    motif_tone = (
-                        math.sin(motif_phase)
-                        + 0.34 * math.sin(2 * motif_phase)
-                        + 0.16 * math.sin(3 * motif_phase)
-                        + 0.075 * math.sin(4 * motif_phase)
-                    )
-                    value += motif_tone * motif_envelope * 0.17 * chord_envelope
-
-                # A restrained repeating upper-note motif gives the sketch a musical pulse.
-                beat = t % 0.75
-                motif_index = int(t / 0.75) % 3
-                motif_frequency = chord_root * chord[motif_index] * 2.0
-                pluck_phase = 2 * math.pi * motif_frequency * beat
-                pluck_tone = (
-                    math.sin(pluck_phase)
-                    + 0.43 * math.sin(2.0 * pluck_phase * 1.0008)
-                    + 0.20 * math.sin(3.0 * pluck_phase * 1.002)
-                    + 0.09 * math.sin(4.0 * pluck_phase * 1.004)
+                # A short, scale-aware lead phrase creates a recognisable melody
+                # rather than a continuously repeated chord arpeggio.
+                if mood_key in {"calm", "peaceful", "serene", "hopeful", "uplifting", "happy", "epic", "heroic", "adventure"}:
+                    melody_scale = (0, 2, 4, 5, 7, 9, 11)
+                else:
+                    melody_scale = (0, 2, 3, 5, 7, 8, 10)
+                melody_pattern = (0, 2, 4, 2, 3, 5, 4, 2, 0, 2, 3, 1, 4, 3, 2, 0)
+                melody_step = int(t / 0.75)
+                melody_beat = t - melody_step * 0.75
+                melody_degree = melody_pattern[melody_step % len(melody_pattern)]
+                melody_frequency = chord_root * 2.0 * (2.0 ** (melody_scale[melody_degree] / 12.0))
+                melody_phase = 2 * math.pi * melody_frequency * melody_beat
+                melody_envelope = min(1.0, melody_beat / 0.055) * math.exp(
+                    -melody_beat * (4.8 if "piano" in instruments else 2.1)
                 )
-                pluck = math.exp(-beat * (4.2 if "piano" in instruments else 2.8)) * pluck_tone
+                if "strings" in instruments:
+                    string_lead = (
+                        math.sin(melody_phase)
+                        + 0.31 * math.sin(2.0 * melody_phase)
+                        + 0.12 * math.sin(3.0 * melody_phase)
+                    )
+                    ensemble_lead = math.sin(2.0 * math.pi * melody_frequency * 1.002 * melody_beat + 0.07)
+                    value += (string_lead + ensemble_lead * 0.24) * melody_envelope * 0.18 * chord_envelope
                 if "piano" in instruments:
-                    value += pluck * 0.18
-                elif not ambient:
-                    value += pluck * 0.075
-
+                    piano_lead = (
+                        math.sin(melody_phase)
+                        + 0.40 * math.sin(2.0 * melody_phase * 1.0007)
+                        + 0.17 * math.sin(3.0 * melody_phase * 1.0015)
+                    )
+                    value += piano_lead * melody_envelope * 0.19
                 # Orchestral sketches receive a quiet low accent at each chord change.
                 if not ambient:
                     accent_phase = t % chord_seconds
