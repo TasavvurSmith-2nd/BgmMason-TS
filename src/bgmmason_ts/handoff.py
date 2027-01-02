@@ -38,6 +38,11 @@ def build_manifest(library: BgmLibrary, placements: Iterable[BgmPlacement],
         })
     return {"schema_version": SCHEMA_VERSION, "issued_by": ISSUER,
             "request_id": request_id, "timeline_duration_ms": timeline_duration_ms,
+            "production_ready": all(
+                row["asset"]["instrumental_review"]["status"] == "approved"
+                and row["asset"]["rights_verified"] is True
+                for row in rows
+            ),
             "placements": rows}
 
 
