@@ -27,7 +27,7 @@ class BgmCapabilities:
 class BgmRequest:
     brief: MusicBrief
     output_format: str = "wav"
-    sample_rate_hz: int = 48000
+    sample_rate_hz: int = 24000
 
     def __post_init__(self) -> None:
         if not self.brief.approved:
