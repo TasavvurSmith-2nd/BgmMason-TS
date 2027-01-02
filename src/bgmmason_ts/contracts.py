@@ -73,3 +73,30 @@ class InstrumentalReview:
                       self.contains_speech, self.contains_sfx):
             if value is not None and not isinstance(value, bool):
                 raise ValueError("instrumental content checks must be booleans or None")
+
+
+@dataclass(frozen=True)
+class AssetProvenance:
+    """Rights and origin record for BGM assets acquired by this repository."""
+    asset_id: str
+    acquisition_route: str  # original_generation, procedural, approved_external
+    source: str
+    license_or_permission: str
+    attribution: Optional[str] = None
+    content_sha256: Optional[str] = None
+
+    def __post_init__(self) -> None:
+        if self.acquisition_route not in (
+            "original_generation", "procedural", "approved_external"
+        ):
+            raise ValueError("unsupported acquisition_route")
+        for name in ("asset_id", "source", "license_or_permission"):
+            value = getattr(self, name)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{name} and rights/permission evidence are required")
+        if self.content_sha256 is not None and not re.fullmatch(
+            r"[0-9a-fA-F]{64}", self.content_sha256
+        ):
+            raise ValueError("content_sha256 must be a 64-character hexadecimal SHA-256 digest")
+        if self.attribution is not None and not self.attribution.strip():
+            raise ValueError("attribution must be omitted or contain non-empty text")
