@@ -67,6 +67,11 @@ class BgmLibraryPipelineTests(unittest.TestCase):
             )
             self.assertEqual(len(artifacts), 1)
             artifact = artifacts[0]
+            self.assertEqual(artifact.source_codec_name, "pcm")
+            self.assertEqual(artifact.source_container_format, "wav")
+            self.assertEqual(artifact.source_sample_rate_hz, 24000)
+            self.assertEqual(artifact.source_channels, 2)
+            self.assertGreater(artifact.source_size_bytes, 44)
             self.assertEqual(artifact.trim_start_ms, 0)
             self.assertIsNone(artifact.trim_end_ms)
             self.assertEqual(artifact.fade_in_ms, 100)
