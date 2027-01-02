@@ -37,6 +37,26 @@ class ProceduralBgmTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "instrumentation"):
                 renderer.render_draft(instrument_brief, Path(directory) / "inst.wav")
 
+    def test_seeded_cue_is_reproducible(self):
+        brief = MusicBrief("stable-cue", "scene", 0, 2000, "suspense", "ambient",
+                           True, intensity=0.5, instrumentation=("strings",))
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            renderer = ProceduralBgmRenderer()
+            first = renderer.render_draft(brief, root / "first.wav")
+            second = renderer.render_draft(brief, root / "second.wav")
+            self.assertEqual(first.sha256, second.sha256)
+
+    def test_duration_and_format_limits_are_explicit(self):
+        renderer = ProceduralBgmRenderer()
+        with tempfile.TemporaryDirectory() as directory:
+            long_brief = MusicBrief("long", "s", 0, 60001, "suspense", "ambient", True)
+            with self.assertRaisesRegex(ValueError, "limited"):
+                renderer.render_draft(long_brief, Path(directory) / "long.wav")
+            normal = MusicBrief("format", "s", 0, 1000, "suspense", "ambient", True)
+            with self.assertRaisesRegex(ValueError, "WAV only"):
+                renderer.render_draft(normal, Path(directory) / "music.flac")
+
     def test_unapproved_and_unsupported_briefs_are_rejected(self):
         renderer = ProceduralBgmRenderer()
         with tempfile.TemporaryDirectory() as directory:
