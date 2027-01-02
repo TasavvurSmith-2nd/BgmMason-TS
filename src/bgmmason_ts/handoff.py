@@ -29,6 +29,11 @@ class BgmHandoffArtifact:
     provenance: AssetProvenance
     review: InstrumentalReview
     source_asset_sha256: str
+    source_codec_name: str | None
+    source_container_format: str | None
+    source_sample_rate_hz: int | None
+    source_channels: int | None
+    source_size_bytes: int | None
     trim_start_ms: int
     trim_end_ms: int | None
     fade_in_ms: int
@@ -124,6 +129,8 @@ def build_handoff_artifacts(
         artifacts.append(BgmHandoffArtifact(
             derived_path, placement.cue_id, placement.scene_id, placement.start_ms,
             placement.duration_ms, "BgmMason-TS-library-v1", provenance, review, source_hash,
+            asset.source_codec_name, asset.source_container_format,
+            asset.source_sample_rate_hz, asset.source_channels, asset.source_size_bytes,
             trim_start_ms,
             None if looped else trim_start_ms + placement.duration_ms,
             fade_in_ms, fade_out_ms, float(gain_db), looped,
