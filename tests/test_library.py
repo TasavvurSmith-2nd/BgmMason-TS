@@ -122,6 +122,18 @@ class BgmLibraryTests(unittest.TestCase):
             with self.assertRaises(LookupError):
                 library.place(brief, 20000)
 
+    def test_cue_selection_varies_deterministically_and_avoids_recent_tracks(self):
+        library = BgmLibrary([asset("a-track"), asset("b-track"), asset("c-track")])
+        first_brief = MusicBrief("cue-1", "scene-1", 0, 20000, "suspense", "ambient",
+                                 True, instrumentation=("strings",), theme_id="main-theme")
+        second_brief = MusicBrief("cue-2", "scene-1", 25000, 20000, "suspense", "ambient",
+                                  True, instrumentation=("strings",), theme_id="main-theme")
+        first = library.place(first_brief, 60000)
+        second = library.place(second_brief, 60000, previous_asset_ids=(first.asset_id,))
+        repeated = library.place(second_brief, 60000, previous_asset_ids=(first.asset_id,))
+        self.assertNotEqual(first.asset_id, second.asset_id)
+        self.assertEqual(second, repeated)
+
 
 if __name__ == "__main__":
     unittest.main()
