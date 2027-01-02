@@ -15,8 +15,8 @@ def make_wav(path):
     with wave.open(str(path), "wb") as audio:
         audio.setnchannels(2)
         audio.setsampwidth(2)
-        audio.setframerate(48000)
-        audio.writeframes(bytes([1, 0, 2, 0]) * 4800)
+        audio.setframerate(24000)
+        audio.writeframes(bytes([1, 0, 2, 0]) * 2400)
 
 
 class BgmIngestionTests(unittest.TestCase):
