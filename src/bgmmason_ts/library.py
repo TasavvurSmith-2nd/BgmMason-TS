@@ -1,0 +1,135 @@
+"""Curated instrumental catalogue and deterministic Director-brief matching."""
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass
+import hashlib
+import json
+from pathlib import Path
+import re
+from typing import Iterable
+
+from .contracts import AssetProvenance, InstrumentalReview, MusicBrief
+
+
+@dataclass(frozen=True)
+class BgmAsset:
+    asset_id: str
+    path: str
+    title: str
+    mood: str
+    style: str
+    tags: tuple[str, ...]
+    duration_ms: int
+    provenance: AssetProvenance
+    rights_verified: bool
+    instrumental_review: InstrumentalReview
+    instrumentation: tuple[str, ...] = ()
+    theme_id: str | None = None
+    sha256: str | None = None
+
+    def __post_init__(self) -> None:
+        for field in ("asset_id", "path", "title", "mood", "style"):
+            if not isinstance(getattr(self, field), str) or not getattr(self, field).strip():
+                raise ValueError(f"{field} is required")
+        if self.duration_ms <= 0:
+            raise ValueError("duration_ms must be positive")
+        if self.provenance.asset_id != self.asset_id:
+            raise ValueError("asset and provenance IDs must match")
+        if self.rights_verified is not True:
+            raise ValueError("unverified rights cannot enter the selectable catalogue")
+        if self.instrumental_review.status == "rejected":
+            raise ValueError("rejected music cannot enter the selectable catalogue")
+        if not isinstance(self.tags, tuple) or any(not isinstance(x, str) or not x.strip() for x in self.tags):
+            raise ValueError("tags must be a tuple of non-empty strings")
+        if not isinstance(self.instrumentation, tuple) or any(not isinstance(x, str) or not x.strip() for x in self.instrumentation):
+            raise ValueError("instrumentation must be a tuple of non-empty strings")
+        if self.sha256 is not None and not re.fullmatch(r"[0-9a-f]{64}", self.sha256):
+            raise ValueError("sha256 must be a lowercase hexadecimal digest")
+
+
+@dataclass(frozen=True)
+class BgmPlacement:
+    cue_id: str
+    scene_id: str
+    asset_id: str
+    start_ms: int
+    duration_ms: int
+    loop_required: bool
+    source_sha256: str | None
+    review_required: bool
+
+
+class BgmLibrary:
+    """In-memory catalogue; only human-approved instrumental tracks are selectable."""
+
+    def __init__(self, assets: Iterable[BgmAsset] = ()) -> None:
+        self._assets: dict[str, BgmAsset] = {}
+        for asset in assets:
+            self.add(asset)
+
+    @property
+    def assets(self) -> tuple[BgmAsset, ...]:
+        return tuple(self._assets[key] for key in sorted(self._assets))
+
+    def add(self, asset: BgmAsset) -> None:
+        if asset.asset_id in self._assets:
+            raise ValueError(f"duplicate asset_id: {asset.asset_id}")
+        self._assets[asset.asset_id] = asset
+
+    def find_matches(self, brief: MusicBrief) -> tuple[BgmAsset, ...]:
+        terms = _terms(brief.mood, brief.style, *brief.instrumentation, brief.theme_id)
+        ranked: list[tuple[int, str, BgmAsset]] = []
+        for asset in self._assets.values():
+            if not asset.rights_verified or asset.instrumental_review.status != "approved":
+                continue
+            asset_terms = _terms(asset.title, asset.mood, asset.style, *asset.tags,
+                                 *asset.instrumentation, asset.theme_id)
+            overlap = len(terms & asset_terms)
+            mood_match = int(_norm(brief.mood) == _norm(asset.mood))
+            style_match = int(_norm(brief.style) == _norm(asset.style))
+            theme_match = int(bool(brief.theme_id and asset.theme_id and brief.theme_id == asset.theme_id))
+            score = mood_match * 5 + style_match * 3 + theme_match * 4 + overlap
+            if score:
+                ranked.append((-score, asset.asset_id, asset))
+        return tuple(item[2] for item in sorted(ranked))
+
+    def place(self, brief: MusicBrief, timeline_duration_ms: int, *, asset_id: str | None = None) -> BgmPlacement:
+        if timeline_duration_ms <= 0 or brief.start_ms + brief.duration_ms > timeline_duration_ms:
+            raise ValueError("music brief falls outside a positive authoritative timeline")
+        matches = self.find_matches(brief)
+        if asset_id is not None:
+            matches = tuple(item for item in matches if item.asset_id == asset_id)
+        if not matches:
+            raise LookupError(f"no approved instrumental track matches cue {brief.cue_id}")
+        asset = matches[0]
+        if asset.duration_ms < brief.duration_ms and not brief.loop_intent:
+            raise ValueError("selected track is shorter than the cue and looping was not approved")
+        return BgmPlacement(brief.cue_id, brief.scene_id, asset.asset_id, brief.start_ms,
+                            brief.duration_ms, brief.loop_intent, asset.sha256, False)
+
+
+def file_sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def write_catalogue(path: Path, library: BgmLibrary) -> None:
+    rows = [asdict(asset) for asset in library.assets]
+    Path(path).write_text(json.dumps({"schema_version": "1.0", "assets": rows},
+                                     ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+                          encoding="utf-8")
+
+
+def _norm(value: str) -> str:
+    return " ".join(value.casefold().replace("_", " ").replace("-", " ").split())
+
+
+def _terms(*values: str | None) -> set[str]:
+    result: set[str] = set()
+    for value in values:
+        if value:
+            result.update(re.findall(r"[a-z0-9]+", value.casefold()))
+    return result
