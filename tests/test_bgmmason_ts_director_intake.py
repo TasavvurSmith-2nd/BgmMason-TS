@@ -11,7 +11,6 @@ def packet():
         "issued_by": "HyperAutomation-TS/Director",
         "approved": True,
         "timeline_duration_ms": 12000,
-        "output": {"format": "wav", "sample_rate_hz": 48000},
         "cues": [{
             "cue_id": "pond-tension", "scene_id": "scene-1",
             "start_ms": 0, "duration_ms": 8000, "mood": "quiet tension",
@@ -26,7 +25,7 @@ def packet():
 class DirectorBgmIntakeTests(unittest.TestCase):
     def test_accepts_approved_hats_instruction(self):
         job = parse_director_instruction(packet())
-        self.assertEqual(job.requests[0].brief.cue_id, "pond-tension")
+        self.assertEqual(job.briefs[0].cue_id, "pond-tension")
         self.assertEqual(job.requests[0].brief.instrumentation, ("strings", "low drone"))
 
     def test_rejects_unapproved_job(self):
