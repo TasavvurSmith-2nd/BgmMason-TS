@@ -62,6 +62,7 @@ def register_track(library: BgmLibrary, path: Path, *, asset_id: str, title: str
         raise ValueError("rights must be verified before catalogue admission")
     asset = BgmAsset(asset_id, info.path, title, mood, style, tags, info.duration_ms,
                      provenance, True, InstrumentalReview("pending"),
-                     instrumentation, theme_id, info.sha256)
+                     instrumentation, theme_id, info.sha256, info.codec_name,
+                     info.container_format, info.sample_rate_hz, info.channels, info.size_bytes)
     library.add(asset)
     return asset
