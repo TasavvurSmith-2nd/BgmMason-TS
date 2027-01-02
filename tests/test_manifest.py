@@ -23,6 +23,7 @@ class BgmManifestTests(unittest.TestCase):
             self.assertEqual(payload["provenance"]["content_sha256"], draft.sha256)
             self.assertTrue(payload["provenance"]["asset_id"])
             self.assertTrue(payload["technical_qc"]["passed"])
+            self.assertGreater(payload["technical_qc"]["rms_dbfs"], -42.0)
             self.assertEqual(payload["instrumental_review"]["status"], "pending")
 
     def test_manifest_rejects_mismatched_cue(self):
