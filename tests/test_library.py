@@ -103,6 +103,25 @@ class BgmLibraryTests(unittest.TestCase):
         self.assertEqual(duplicates, {"b" * 64: ("copy-a", "copy-b")})
         self.assertEqual(tuple(item.asset_id for item in library.assets), before)
 
+    def test_record_review_persists_instrumental_decision_and_rejects_bad_track(self):
+        from src.bgmmason_ts.library import load_catalogue
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "catalogue.json"
+            library = BgmLibrary([asset(review=InstrumentalReview("pending"))])
+            approved = InstrumentalReview("approved", "Listened; clean instrumental.",
+                                           False, False, False, False)
+            updated = library.record_review("suspense-pad", approved)
+            self.assertEqual(updated.instrumental_review, approved)
+            write_catalogue(target, library)
+            loaded = load_catalogue(target)
+            self.assertEqual(loaded.assets[0].instrumental_review, approved)
+            rejected = InstrumentalReview("rejected", "Contains speech.",
+                                          True, False, True, False)
+            library.record_review("suspense-pad", rejected)
+            brief = MusicBrief("c1", "s1", 0, 10000, "suspense", "ambient", True)
+            with self.assertRaises(LookupError):
+                library.place(brief, 20000)
+
 
 if __name__ == "__main__":
     unittest.main()
