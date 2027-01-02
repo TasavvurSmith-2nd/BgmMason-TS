@@ -62,8 +62,11 @@ class BgmHandoffTests(unittest.TestCase):
             brief = MusicBrief("cue-loop", "scene-1", 0, 5000,
                                "suspense", "ambient", True, loop_intent=True)
             placement = library.place(brief, 6000)
-            artifacts = build_handoff_artifacts(library, [placement],
-                                                  {"music": review}, root / "handoff")
+            artifacts = build_handoff_artifacts(
+                library, [placement], {"music": review}, root / "handoff",
+                processing_by_cue={"cue-loop": {"fade_in_ms": 100,
+                                                 "fade_out_ms": 100, "gain_db": -3.0}},
+            )
             self.assertEqual(len(artifacts), 1)
             artifact = artifacts[0]
             self.assertEqual(artifact.duration_ms, 5000)
@@ -72,6 +75,9 @@ class BgmHandoffTests(unittest.TestCase):
                              hashlib.sha256(artifact.path.read_bytes()).hexdigest())
             with wave.open(str(artifact.path), "rb") as audio:
                 self.assertEqual(audio.getnframes(), 120000)
+                samples = struct.unpack("<" + "h" * 240000, audio.readframes(120000))
+                self.assertLess(abs(samples[0]), abs(samples[24000]))
+                self.assertLess(abs(samples[-1]), abs(samples[24000]))
 
     def test_handoff_resamples_non_24khz_source_to_mixer_contract(self):
         import hashlib
