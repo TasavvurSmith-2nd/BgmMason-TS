@@ -27,7 +27,7 @@ class BgmIngestionTests(unittest.TestCase):
             before = path.read_bytes()
             info = inspect_source(path)
             self.assertEqual(info.duration_ms, 100)
-            self.assertEqual(info.sample_rate_hz, 48000)
+            self.assertEqual(info.sample_rate_hz, 24000)
             self.assertEqual(info.channels, 2)
             self.assertEqual(path.read_bytes(), before)
 
@@ -91,8 +91,8 @@ class BgmIngestionTests(unittest.TestCase):
                 with wave.open(str(target), "wb") as audio:
                     audio.setnchannels(2)
                     audio.setsampwidth(2)
-                    audio.setframerate(48000)
-                    audio.writeframes(bytes([1, 0, 2, 0]) * 4800)
+                    audio.setframerate(24000)
+                    audio.writeframes(bytes([1, 0, 2, 0]) * 2400)
                 return Mock(returncode=0)
             with patch("src.bgmmason_ts.decode.shutil.which", return_value="/usr/bin/ffmpeg"), patch("src.bgmmason_ts.decode.subprocess.run", side_effect=fake_ffmpeg):
                 info = decode_to_pcm16_wav(source, output)
