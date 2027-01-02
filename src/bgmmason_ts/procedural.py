@@ -35,12 +35,18 @@ class ProceduralBgmRenderer:
     engine_id = "bgm-procedural-cpu-v1"
     sample_rate_hz = 24000
     supported_styles = frozenset({"ambient", "orchestral"})
+    supported_instrumentation = frozenset({"strings", "piano"})
 
     def render_draft(self, brief: MusicBrief, output_path: Path) -> BgmDraft:
         if not brief.approved:
             raise ValueError("only Director-approved music briefs may be rendered")
         if brief.style not in self.supported_styles:
             raise ValueError(f"unsupported procedural BGM style: {brief.style}")
+        if brief.loop_intent:
+            raise ValueError("loop intent is not supported by this procedural sketch renderer")
+        unsupported_instruments = set(item.lower() for item in brief.instrumentation) - self.supported_instrumentation
+        if unsupported_instruments:
+            raise ValueError(f"unsupported procedural instrumentation: {sorted(unsupported_instruments)}")
         if output_path.suffix.lower() != ".wav":
             raise ValueError("procedural BGM renderer currently exports WAV only")
         if brief.duration_ms > 60000:
