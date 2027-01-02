@@ -25,6 +25,18 @@ class ProceduralBgmTests(unittest.TestCase):
                 self.assertEqual(wav.getnframes(), 120000)
                 self.assertGreater(wav.getnframes(), 0)
 
+    def test_unsupported_loop_and_instrumentation_are_rejected(self):
+        renderer = ProceduralBgmRenderer()
+        with tempfile.TemporaryDirectory() as directory:
+            loop_brief = MusicBrief("loop", "s", 0, 1000, "calm", "ambient",
+                                    True, loop_intent=True)
+            with self.assertRaisesRegex(ValueError, "loop intent"):
+                renderer.render_draft(loop_brief, Path(directory) / "loop.wav")
+            instrument_brief = MusicBrief("inst", "s", 0, 1000, "calm", "ambient",
+                                          True, instrumentation=("flute",))
+            with self.assertRaisesRegex(ValueError, "instrumentation"):
+                renderer.render_draft(instrument_brief, Path(directory) / "inst.wav")
+
     def test_unapproved_and_unsupported_briefs_are_rejected(self):
         renderer = ProceduralBgmRenderer()
         with tempfile.TemporaryDirectory() as directory:
