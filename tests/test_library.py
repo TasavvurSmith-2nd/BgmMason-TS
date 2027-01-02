@@ -134,6 +134,28 @@ class BgmLibraryTests(unittest.TestCase):
         self.assertNotEqual(first.asset_id, second.asset_id)
         self.assertEqual(second, repeated)
 
+    def test_source_media_metadata_survives_catalogue_roundtrip(self):
+        from src.bgmmason_ts.library import load_catalogue
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "catalogue.json"
+            item = BgmAsset(
+                "compressed", "library/theme.m4a", "Theme", "suspense", "ambient",
+                ("mystery",), 12000,
+                AssetProvenance("compressed", "user_provided", "user upload", "permission"),
+                True, InstrumentalReview("approved", "Instrumental.",
+                                         False, False, False, False),
+                ("strings",), "theme", "d" * 64,
+                source_codec_name="aac", source_container_format="mov,mp4,m4a",
+                source_sample_rate_hz=44100, source_channels=2, source_size_bytes=123456,
+            )
+            write_catalogue(target, BgmLibrary([item]))
+            restored = load_catalogue(target).assets[0]
+            self.assertEqual(restored.source_codec_name, "aac")
+            self.assertEqual(restored.source_container_format, "mov,mp4,m4a")
+            self.assertEqual(restored.source_sample_rate_hz, 44100)
+            self.assertEqual(restored.source_channels, 2)
+            self.assertEqual(restored.source_size_bytes, 123456)
+
 
 if __name__ == "__main__":
     unittest.main()
