@@ -143,7 +143,9 @@ class ProceduralBgmRenderer:
                 if "strings" in instruments:
                     motif_step = int(t / 0.8)
                     motif_beat = t - motif_step * 0.8
-                    motif_degree = (0, 1, 2, 1)[motif_step % 4]
+                    # Re-voice the motif against the active chord so its contour
+                    # develops with the harmony instead of looping as a fixed arpeggio.
+                    motif_degree = (0, 1, 2, 1)[(motif_step + chord_index) % 4]
                     motif_ratio = chord[motif_degree]
                     motif_frequency = chord_root * motif_ratio * 2.0
                     motif_envelope = math.exp(-motif_beat * 2.4)
