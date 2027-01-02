@@ -13,11 +13,14 @@ class BgmArchiveTests(unittest.TestCase):
             with zipfile.ZipFile(archive, "w") as bundle:
                 bundle.writestr("tracks/theme.mp3", b"mp3-data")
                 bundle.writestr("notes.txt", "ignore")
+                bundle.writestr("LICENSE", "terms")
             report = stage_audio_archive(archive, Path(directory) / "stage")
             self.assertEqual(len(report.extracted_files), 1)
             self.assertEqual(report.ignored_non_audio, ())
-            self.assertEqual(len(report.extracted_sidecars), 1)
-            self.assertEqual(Path(report.extracted_sidecars[0]).read_text(encoding="utf-8"), "ignore")
+            self.assertEqual(len(report.extracted_sidecars), 2)
+            sidecars = {Path(item).name: Path(item).read_text(encoding="utf-8")
+                        for item in report.extracted_sidecars}
+            self.assertEqual(sidecars, {"notes.txt": "ignore", "LICENSE": "terms"})
             self.assertEqual(Path(report.extracted_files[0]).read_bytes(), b"mp3-data")
 
     def test_rejects_path_traversal(self):
