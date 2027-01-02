@@ -19,6 +19,8 @@ class ProceduralBgmTests(unittest.TestCase):
             self.assertEqual(draft.status, "draft_requires_listening_review")
             self.assertEqual(len(draft.sha256), 64)
             self.assertTrue(draft.qc.passed)
+            self.assertGreater(draft.qc.peak_abs, 1000)
+            self.assertGreater(draft.qc.rms_dbfs, -42.0)
             self.assertEqual(draft.qc.duration_ms, 5000)
             with wave.open(str(path), "rb") as wav:
                 self.assertEqual(wav.getframerate(), 24000)
