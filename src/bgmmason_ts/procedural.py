@@ -66,7 +66,7 @@ class ProceduralBgmRenderer:
         )
         chord_seconds = 4.0
         intensity = max(0.0, min(1.0, float(brief.intensity)))
-        instruments = {item.lower() for item in brief.instrumentation}
+        instruments = {item.lower() for item in brief.instrumentation} or {"strings"}
         ambient = brief.style == "ambient"
         attack = 1.8 if ambient else 0.7
         duration_seconds = brief.duration_ms / 1000.0
