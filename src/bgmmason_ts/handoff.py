@@ -70,7 +70,7 @@ def build_handoff_artifacts(
         asset = by_id.get(placement.asset_id)
         if asset is None:
             raise ValueError(f"placement references unknown asset: {placement.asset_id}")
-        review = reviews.get(asset.asset_id)
+        review = (reviews or {}).get(asset.asset_id) or asset.instrumental_review
         if not asset.rights_verified or asset.instrumental_review.status != "approved":
             raise ValueError("BGM asset must have verified rights and approved instrumental review")
         if not isinstance(review, InstrumentalReview) or review.status != "approved":
