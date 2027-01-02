@@ -5,7 +5,7 @@
 BgmMason-TS is a curated instrumental background-music library and selection/assembly engine. It does **not** compose or procedurally generate music in the approved Phase 1 direction.
 
 - HyperAutomation-TS (HATS) owns story/scene decisions, approved music briefs and the authoritative timeline.
-- BgmMason-TS maintains the curated BGM catalogue, matches approved briefs to suitable tracks, and prepares timed music placements/stems.
+- BgmMason-TS maintains the curated BGM catalogue, matches approved briefs to suitable tracks, and prepares timed music placements/stems. Selection is deterministic but varies among equal-ranked matches; callers can pass recent asset IDs to avoid immediate repetition.
 - SpeechMason-TS owns the shared final audio mix and master export.
 - SfxMason-TS owns sound effects.
 - BgmMason handles instrumental background music only; it must not add lyrics, vocals, singing, speech, dialogue or SFX.
